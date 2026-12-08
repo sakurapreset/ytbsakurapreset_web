@@ -1,0 +1,4473 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sakura Hana — Nguyễn Đức Huy (Sakura)</title>
+  <style>
+    /* ==================== 1. DESIGN TOKENS & GOOGLE GEMINI THEME ==================== */
+    :root {
+      --bg-page: #131314;
+      --bg-sidebar: #1e1f20;
+      --bg-card: #1e1f20;
+      --bg-card-hover: #282a2c;
+      --bg-surface: #131314;
+      --bg-glass: rgba(19, 19, 20, 0.94);
+      --border-subtle: #333537;
+      --border-soft: rgba(255, 255, 255, 0.08);
+      --text-main: #e3e3e3;
+      --text-heading: #ffffff;
+      --text-muted: #9aa0a6;
+      --text-dim: #5c5f5e;
+      --accent-blue: #4285f4;
+      --accent-purple: #9b72cb;
+      --accent-pink: #f472b6;
+      --accent-rose: #d96570;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --grad-gemini: linear-gradient(74deg, #4285f4 0%, #9b72cb 30%, #f472b6 65%, #d96570 100%);
+      --grad-cta: linear-gradient(90deg, #db2777 0%, #9333ea 50%, #2563eb 100%);
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.34);
+      --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.72);
+      --ease-gemini: cubic-bezier(0.22, 1, 0.36, 1);
+      --radius-card: 24px;
+      --radius-md: 16px;
+      --radius-pill: 9999px;
+      --font-sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --font-mono: 'Consolas', 'Courier New', monospace;
+    }
+
+    html:not(.dark) {
+      --bg-page: #ffffff;
+      --bg-sidebar: #f0f4f9;
+      --bg-card: #f0f4f9;
+      --bg-card-hover: #e3e8ef;
+      --bg-surface: #ffffff;
+      --bg-glass: rgba(255, 255, 255, 0.95);
+      --border-subtle: #dde3ea;
+      --border-soft: rgba(15, 23, 42, 0.08);
+      --text-main: #1f1f1f;
+      --text-heading: #0f172a;
+      --text-muted: #444746;
+      --text-dim: #747775;
+      --shadow-card: 0 10px 26px rgba(15, 23, 42, 0.07);
+      --shadow-modal: 0 24px 60px rgba(15, 23, 42, 0.18);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow-anchor: none;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      overflow-x: hidden;
+      overflow-anchor: none;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.35);
+      border-radius: 99px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(244, 114, 182, 0.65);
+    }
+
+    /* ==================== 2. WALLPAPER LAYER, AURORA DRIFT & 60FPS GPU CANVAS ==================== */
+    .wallpaper-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .aurora-glow {
+      position: absolute;
+      width: 540px;
+      height: 540px;
+      border-radius: 50%;
+      filter: blur(115px);
+      opacity: 0.25;
+      pointer-events: none;
+      will-change: transform;
+      animation: auroraDrift 16s ease-in-out infinite alternate;
+    }
+
+    .aurora-pink {
+      top: -120px;
+      left: 8%;
+      background: radial-gradient(circle, rgba(244, 114, 182, 0.75), transparent 70%);
+    }
+
+    .aurora-purple {
+      bottom: -140px;
+      right: 6%;
+      background: radial-gradient(circle, rgba(155, 114, 203, 0.68), rgba(66, 133, 244, 0.36), transparent 70%);
+      animation-delay: -8s;
+    }
+
+    @keyframes auroraDrift {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(42px, 26px, 0) scale(1.08); }
+      100% { transform: translate3d(-28px, 44px, 0) scale(0.96); }
+    }
+
+    .custom-bg-image {
+      position: absolute;
+      inset: -24px;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      filter: blur(4px);
+      transform: translate3d(0, 0, 0) scale(1.04);
+      transition: opacity 0.3s ease, filter 0.18s ease;
+      will-change: opacity, filter;
+    }
+
+    .custom-bg-overlay {
+      position: absolute;
+      inset: 0;
+      background-color: var(--bg-page);
+      opacity: 0.85;
+      transition: opacity 0.18s ease, background-color 0.25s ease;
+    }
+
+    /* Unified 60fps GPU Canvas: Sakura Petals + Pink Cursor Glow + Sparkle Trail + Click Ripples */
+    #sakura-gpu-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 5;
+      transform: translate3d(0, 0, 0);
+      will-change: transform;
+    }
+
+    /* ==================== 3. SMOOTH 60FPS SCROLL REVEAL & CARD POLISH ==================== */
+    .scroll-reveal {
+      opacity: 0;
+      transform: translate3d(0, 22px, 0);
+      transition: opacity 0.58s var(--ease-gemini), transform 0.58s var(--ease-gemini);
+      will-change: opacity, transform;
+    }
+
+    .scroll-reveal.is-revealed {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .gemini-star-spin {
+      animation: geminiStarPulse 7s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes geminiStarPulse {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.08); }
+    }
+
+    .emu-card::before,
+    .opt-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 85%;
+      height: 100%;
+      background: linear-gradient(110deg, transparent 20%, rgba(244, 114, 182, 0.11) 50%, transparent 80%);
+      transform: skewX(-18deg);
+      pointer-events: none;
+      z-index: 1;
+      transition: left 0.65s var(--ease-gemini);
+    }
+
+    .emu-card:hover::before,
+    .opt-card:hover::before {
+      left: 150%;
+    }
+
+    .emu-svg-wrap {
+      transition: transform 0.3s var(--ease-gemini), border-color 0.25s ease;
+    }
+
+    .emu-card:hover .emu-svg-wrap {
+      transform: scale(1.07) rotate(-4deg);
+      border-color: rgba(244, 114, 182, 0.55);
+    }
+
+    /* ==================== 4. PINK CARD SPOTLIGHT GLOW ON HOVER ==================== */
+    .prompt-card,
+    .ai-thread-box,
+    .ai-rec-item,
+    .emu-card,
+    .table-container,
+    .opt-card,
+    .donate-panel,
+    .profile-info-panel,
+    .modal-box {
+      position: relative;
+      overflow: hidden;
+      --mx: 50%;
+      --my: 50%;
+    }
+
+    .prompt-card::after,
+    .ai-thread-box::after,
+    .ai-rec-item::after,
+    .emu-card::after,
+    .table-container::after,
+    .opt-card::after,
+    .donate-panel::after,
+    .profile-info-panel::after,
+    .modal-box::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      background: radial-gradient(
+        340px circle at var(--mx) var(--my),
+        rgba(244, 114, 182, 0.16),
+        rgba(236, 72, 153, 0.05) 46%,
+        transparent 75%
+      );
+      transition: opacity 0.25s ease;
+    }
+
+    html:not(.dark) .prompt-card::after,
+    html:not(.dark) .ai-thread-box::after,
+    html:not(.dark) .ai-rec-item::after,
+    html:not(.dark) .emu-card::after,
+    html:not(.dark) .table-container::after,
+    html:not(.dark) .opt-card::after,
+    html:not(.dark) .donate-panel::after,
+    html:not(.dark) .profile-info-panel::after,
+    html:not(.dark) .modal-box::after {
+      background: radial-gradient(
+        340px circle at var(--mx) var(--my),
+        rgba(244, 114, 182, 0.22),
+        rgba(236, 72, 153, 0.07) 46%,
+        transparent 75%
+      );
+    }
+
+    .prompt-card:hover::after,
+    .ai-thread-box:hover::after,
+    .ai-rec-item:hover::after,
+    .emu-card:hover::after,
+    .table-container:hover::after,
+    .opt-card:hover::after,
+    .donate-panel:hover::after,
+    .profile-info-panel:hover::after,
+    .modal-box:hover::after {
+      opacity: 1;
+    }
+
+    /* ==================== 5. FIXED VIEWPORT SIDEBAR ==================== */
+    #sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      z-index: 1180;
+    }
+
+    #sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 280px;
+      height: 100vh;
+      max-height: 100vh;
+      z-index: 1200;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-sizing: border-box;
+      box-shadow: 6px 0 28px rgba(0, 0, 0, 0.35);
+      transition: transform 0.3s var(--ease-gemini), background-color 0.25s ease;
+      will-change: transform;
+    }
+
+    #main-wrapper {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 10;
+      transition: margin-left 0.3s var(--ease-gemini), width 0.3s var(--ease-gemini);
+    }
+
+    @media (min-width: 992px) {
+      #sidebar {
+        transform: translate3d(0, 0, 0);
+      }
+      #main-wrapper {
+        margin-left: 280px;
+        width: calc(100% - 280px);
+      }
+      body.sidebar-closed #sidebar {
+        transform: translate3d(-100%, 0, 0);
+      }
+      body.sidebar-closed #main-wrapper {
+        margin-left: 0;
+        width: 100%;
+      }
+      .mobile-close-only {
+        display: none !important;
+      }
+    }
+
+    @media (max-width: 991px) {
+      #sidebar {
+        transform: translate3d(-100%, 0, 0);
+      }
+      body.sidebar-mobile-open #sidebar {
+        transform: translate3d(0, 0, 0);
+      }
+      #main-wrapper {
+        margin-left: 0;
+        width: 100%;
+      }
+    }
+
+    .sidebar-top {
+      padding: 12px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+      border-bottom: 1px solid var(--border-soft);
+      background-color: var(--bg-sidebar);
+    }
+
+    .sb-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sidebar-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .icon-circle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: background-color 0.18s ease, color 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-circle-btn:hover {
+      background-color: var(--bg-card-hover);
+      color: #f472b6;
+    }
+
+    .sb-new-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-card-hover);
+      border: 1px solid var(--border-soft);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-heading);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .sb-new-btn:hover {
+      border-color: var(--accent-pink);
+    }
+
+    .sb-group-title {
+      padding: 2px 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .sb-nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sb-link {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 8px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-main);
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .sb-link:hover {
+      background-color: var(--bg-card-hover);
+    }
+
+    .sb-link.active-ai {
+      background-color: rgba(244, 114, 182, 0.15);
+      color: #f472b6;
+      font-weight: 600;
+    }
+
+    .sb-link.donate-link {
+      color: #f472b6;
+      font-weight: 700;
+    }
+
+    .sb-saved-box {
+      padding-top: 8px;
+      margin-top: 2px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .sb-saved-header {
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .badge-count {
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      background: rgba(244, 63, 94, 0.16);
+      color: #fb7185;
+      font-size: 10px;
+    }
+
+    .sidebar-bottom {
+      padding: 10px 14px 12px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex-shrink: 0;
+      background-color: var(--bg-sidebar);
+    }
+
+    .sb-bottom-qr {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 8px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(244, 114, 182, 0.14);
+      color: #f472b6;
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: background-color 0.18s ease;
+    }
+
+    .sb-bottom-qr:hover {
+      background: rgba(244, 114, 182, 0.24);
+    }
+
+    /* ==================== 6. STICKY TOP HEADER BAR ==================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1100;
+      background-color: var(--bg-glass);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-heading);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(244, 114, 182, 0.14);
+      color: #f472b6;
+      border: 1px solid rgba(244, 114, 182, 0.28);
+    }
+
+    .brand-author {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-pill-donate {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(244, 114, 182, 0.14);
+      border: 1px solid rgba(244, 114, 182, 0.3);
+      color: #f472b6;
+      font-size: 12px;
+      font-weight: 700;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-pill-donate:hover {
+      background: rgba(244, 114, 182, 0.24);
+    }
+
+    .btn-ghost-sm {
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      transition: background-color 0.18s ease;
+    }
+
+    .btn-ghost-sm:hover {
+      background-color: var(--bg-card-hover);
+    }
+
+    .btn-grad-sm {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--grad-cta);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(147, 51, 234, 0.32);
+      transition: opacity 0.2s ease;
+    }
+
+    .btn-grad-sm:hover {
+      opacity: 0.92;
+    }
+
+    .user-avatar-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px 4px 5px;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-heading);
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .user-avatar-pill:hover {
+      border-color: var(--accent-pink);
+      background-color: var(--bg-card-hover);
+    }
+
+    .user-avatar-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--grad-cta);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .user-avatar-circle img,
+    .user-avatar-circle svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        padding: 10px 12px;
+      }
+      .hide-mobile {
+        display: none !important;
+      }
+    }
+
+    /* ==================== 7. MAIN CONTAINER & HERO GREETING ==================== */
+    .main-container {
+      width: 100%;
+      max-width: 1024px;
+      margin: 0 auto;
+      padding: 28px 20px 84px;
+      display: flex;
+      flex-direction: column;
+      gap: 54px;
+    }
+
+    .hero-section {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      padding-top: 8px;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(244, 114, 182, 0.1);
+      border: 1px solid rgba(244, 114, 182, 0.25);
+      width: fit-content;
+      font-size: 12px;
+    }
+
+    .hero-title {
+      font-size: clamp(28px, 4.8vw, 48px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+    }
+
+    .gemini-gradient-text {
+      background: var(--grad-gemini);
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subline {
+      color: var(--text-dim);
+    }
+
+    .prompt-card {
+      position: relative;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.25s ease;
+    }
+
+    .prompt-card:focus-within {
+      border-color: rgba(244, 114, 182, 0.55);
+    }
+
+    .prompt-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 6px;
+    }
+
+    .prompt-input-row input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 14.5px;
+      color: var(--text-heading);
+    }
+
+    .prompt-send-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #db2777;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.18s ease;
+    }
+
+    .prompt-send-btn:hover {
+      background: #ec4899;
+    }
+
+    .prompt-chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 12px;
+      margin-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .chip-btn {
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+      color: var(--text-main);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent-pink);
+      background-color: rgba(244, 114, 182, 0.14);
+    }
+
+    .ai-thread-box {
+      background-color: var(--bg-card);
+      border: 1px solid rgba(244, 114, 182, 0.35);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .ai-thread-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .ai-history {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .chat-user-row {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .chat-user-bubble {
+      max-width: 85%;
+      padding: 10px 16px;
+      border-radius: 18px 18px 4px 18px;
+      background: #db2777;
+      color: #ffffff;
+      font-size: 13.5px;
+    }
+
+    .chat-ai-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .chat-ai-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--grad-cta);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .chat-ai-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+
+    .chat-ai-body p + p {
+      margin-top: 6px;
+    }
+
+    .ai-rec-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+    }
+
+    .ai-rec-item {
+      padding: 10px 12px;
+      border-radius: 16px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.2s ease;
+    }
+
+    .ai-rec-item:hover {
+      border-color: rgba(244, 114, 182, 0.55);
+    }
+
+    /* ==================== 8. SECTIONS (MẢNG 01 - MẢNG 08) ==================== */
+    .mang-section {
+      padding-top: 24px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .mang-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .mang-title-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mang-icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .mang-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: block;
+    }
+
+    .mang-heading {
+      font-size: clamp(19px, 2.8vw, 24px);
+      font-weight: 800;
+      color: var(--text-heading);
+    }
+
+    .filter-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-pill-btn {
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .filter-pill-btn:hover,
+    .filter-pill-btn.active {
+      background-color: rgba(244, 114, 182, 0.16);
+      border-color: var(--accent-pink);
+      color: #f472b6;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-3, .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .emu-card {
+      position: relative;
+      overflow: hidden;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: border-color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .emu-card:hover {
+      border-color: rgba(244, 114, 182, 0.58);
+      background-color: var(--bg-card-hover);
+    }
+
+    .featured-card {
+      flex-direction: row;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 22px;
+    }
+
+    .featured-left {
+      flex: 1;
+      min-width: 260px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .featured-right {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 220px;
+    }
+
+    @media (max-width: 768px) {
+      .featured-right {
+        width: 100%;
+      }
+    }
+
+    .emu-head-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .emu-id-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .emu-svg-wrap {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .emu-svg-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: inherit;
+    }
+
+    .emu-name {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text-heading);
+    }
+
+    .emu-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .tag-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .emu-desc {
+      font-size: 13px;
+      color: var(--text-main);
+      opacity: 0.88;
+      white-space: pre-line;
+    }
+
+    .mini-specs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mini-spec-box {
+      padding: 9px 12px;
+      border-radius: 14px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+    }
+
+    .mini-spec-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .btn-dl-emerald {
+      flex: 1;
+      padding: 9px 14px;
+      border-radius: var(--radius-pill);
+      background-color: #059669;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.18s ease;
+    }
+
+    .btn-dl-emerald:hover {
+      background-color: #10b981;
+    }
+
+    .btn-detail-pill {
+      padding: 9px 14px;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-heading);
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-detail-pill:hover {
+      background-color: #db2777;
+      color: #ffffff;
+      border-color: #db2777;
+    }
+
+    .table-container {
+      overflow-x: auto;
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-card);
+      transition: border-color 0.25s ease;
+    }
+
+    .table-container:hover {
+      border-color: rgba(244, 114, 182, 0.45);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    th {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      background-color: var(--bg-surface);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .opt-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.25s ease;
+    }
+
+    .opt-card:hover {
+      border-color: rgba(244, 114, 182, 0.45);
+    }
+
+    .opt-note-box {
+      padding: 12px;
+      border-radius: 14px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* ==================== 9. MẢNG 07: ỦNG HỘ (DONATE) ==================== */
+    .donate-panel {
+      background-color: var(--bg-card);
+      border: 1px solid rgba(244, 114, 182, 0.35);
+      border-radius: var(--radius-card);
+      padding: 32px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 20px;
+      transition: border-color 0.25s ease;
+    }
+
+    .donate-panel:hover {
+      border-color: rgba(244, 114, 182, 0.58);
+    }
+
+    .qr-gradient-border {
+      padding: 6px;
+      border-radius: 24px;
+      background: var(--grad-gemini);
+      display: inline-flex;
+      box-shadow: 0 12px 30px rgba(236, 72, 153, 0.28);
+    }
+
+    .qr-clean-white {
+      width: 240px;
+      height: 240px;
+      background-color: #ffffff;
+      border-radius: 19px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .qr-clean-white img,
+    .qr-clean-white svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .donate-details-card {
+      width: 100%;
+      max-width: 420px;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .donate-thanks-line {
+      margin-top: 6px;
+      font-size: 16.5px;
+      font-weight: 800;
+    }
+
+    .btn-copy-stk {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 26px;
+      border-radius: var(--radius-pill);
+      background: var(--grad-cta);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(147, 51, 234, 0.35);
+      transition: opacity 0.2s ease, background-color 0.2s ease;
+    }
+
+    .btn-copy-stk:hover {
+      opacity: 0.92;
+    }
+
+    .btn-copy-stk.is-copied {
+      background: #059669 !important;
+    }
+
+    /* ==================== 10. MẢNG 08: THÔNG TIN CÁ NHÂN ==================== */
+    .profile-info-panel {
+      background-color: var(--bg-card);
+      border: 1px solid rgba(244, 114, 182, 0.35);
+      border-radius: var(--radius-card);
+      padding: 32px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 18px;
+      transition: border-color 0.25s ease;
+    }
+
+    .profile-info-panel:hover {
+      border-color: rgba(244, 114, 182, 0.58);
+    }
+
+    .personal-details-card {
+      width: 100%;
+      max-width: 520px;
+      padding: 20px 22px;
+      border-radius: 18px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 14.5px;
+      text-align: left;
+    }
+
+    .personal-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 11px;
+      border-bottom: 1px solid var(--border-soft);
+      flex-wrap: wrap;
+    }
+
+    .personal-row:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .personal-row-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .personal-num-badge {
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      background: rgba(244, 114, 182, 0.16);
+      color: #f472b6;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .mini-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 700;
+      transition: opacity 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .mini-action-btn:hover {
+      opacity: 0.88;
+    }
+
+    .mini-btn-copy {
+      background-color: var(--bg-card-hover);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-heading);
+    }
+
+    .mini-btn-zalo {
+      background: linear-gradient(90deg, #0068ff, #0284c7);
+      color: #ffffff;
+    }
+
+    .mini-btn-fb {
+      background: linear-gradient(90deg, #1877f2, #2563eb);
+      color: #ffffff;
+    }
+
+    .mini-btn-tiktok {
+      background: linear-gradient(90deg, #111827, #db2777);
+      border: 1px solid rgba(244, 114, 182, 0.45);
+      color: #ffffff;
+    }
+
+    /* ==================== 11. MODALS & CUSTOMIZATION STUDIO ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1400;
+      background: rgba(0, 0, 0, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 470px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-modal);
+    }
+
+    .modal-box.wide {
+      max-width: 660px;
+    }
+
+    .modal-head {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background-color: var(--bg-card);
+    }
+
+    .modal-body {
+      padding: 20px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      font-size: 13px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-heading);
+      margin-bottom: 6px;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 13px;
+      color: var(--text-heading);
+      outline: none;
+    }
+
+    .field-input:focus {
+      border-color: var(--accent-pink);
+    }
+
+    .studio-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar-preview-ring {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, #ec4899, #9333ea);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-preview-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background-color: var(--bg-card);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-preview-inner img,
+    .avatar-preview-inner svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .btn-pink-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, #ec4899, #db2777);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .btn-purple-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, #9333ea, #7e22ce);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .avatar-presets-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 6px 2px 10px;
+    }
+
+    .avatar-preset-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid var(--border-subtle);
+      overflow: hidden;
+      flex-shrink: 0;
+      background-color: var(--bg-surface);
+      transition: border-color 0.2s ease;
+    }
+
+    .avatar-preset-btn:hover,
+    .avatar-preset-btn.selected {
+      border-color: #ec4899;
+    }
+
+    .wallpaper-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 440px) {
+      .wallpaper-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .wp-card {
+      position: relative;
+      height: 76px;
+      border-radius: 16px;
+      border: 2px solid var(--border-subtle);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      text-align: center;
+      background-size: cover;
+      background-position: center;
+      transition: border-color 0.2s ease;
+    }
+
+    .wp-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.22);
+      z-index: 1;
+    }
+
+    .wp-card:hover,
+    .wp-card.selected {
+      border-color: #ec4899;
+    }
+
+    .wp-card-title {
+      position: relative;
+      z-index: 2;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+    }
+
+    .wp-card-sub {
+      position: relative;
+      z-index: 2;
+      font-size: 9.5px;
+      color: rgba(255, 255, 255, 0.85);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+
+    .sliders-box {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    input[type="range"].sakura-slider {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+
+    input[type="range"].sakura-slider.pink-track {
+      accent-color: #ec4899;
+    }
+
+    input[type="range"].sakura-slider.purple-track {
+      accent-color: #9333ea;
+    }
+
+    .dl-drawer {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      z-index: 1300;
+      width: 340px;
+      max-width: calc(100vw - 36px);
+      background-color: var(--bg-card);
+      border: 1px solid rgba(244, 114, 182, 0.45);
+      border-radius: 20px;
+      box-shadow: var(--shadow-modal);
+      overflow: hidden;
+    }
+
+    .dl-drawer-head {
+      padding: 10px 16px;
+      background: rgba(244, 114, 182, 0.14);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .dl-drawer-body {
+      padding: 12px;
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .toast-stack {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 1520;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-pill {
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      background-color: #282a2c;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-modal);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: opacity 0.25s ease;
+    }
+
+    .toast-pill.success {
+      background-color: #065f46;
+      border-color: #10b981;
+    }
+
+    .footer-bar {
+      border-top: 1px solid var(--border-subtle);
+      padding: 22px 24px 30px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      max-width: 1024px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Unified 60fps GPU Canvas: Falling Sakura Petals + Pink Cursor Glow + Sparkle Trail + Click Ripples -->
+  <canvas id="sakura-gpu-canvas"></canvas>
+
+  <!-- Background Custom Wallpaper, Aurora Drift & Dim/Blur Layer -->
+  <div class="wallpaper-layer">
+    <div id="custom-bg-image" class="custom-bg-image"></div>
+    <div id="custom-bg-overlay" class="custom-bg-overlay"></div>
+    <div class="aurora-glow aurora-pink"></div>
+    <div class="aurora-glow aurora-purple"></div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-container" class="toast-stack"></div>
+
+  <!-- Direct Download Floating Drawer -->
+  <div id="download-manager-widget" class="dl-drawer hidden">
+    <div class="dl-drawer-head">
+      <span style="color:#f472b6;">⚡ Sakura Direct Download Hub</span>
+      <button type="button" onclick="document.getElementById('download-manager-widget').classList.add('hidden')" style="color:var(--text-muted);">✕</button>
+    </div>
+    <div id="download-items-list" class="dl-drawer-body"></div>
+  </div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" onclick="closeMobileSidebar()" class="hidden"></div>
+
+  <!-- ==================== FIXED LEFT SIDEBAR ==================== -->
+  <aside id="sidebar">
+    <!-- Top Fixed Header -->
+    <div class="sidebar-top">
+      <div class="sb-header-row">
+        <button type="button" onclick="toggleSidebar()" class="icon-circle-btn" title="Thu gọn / Mở rộng menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <div style="text-align:right;min-width:0;">
+            <div style="font-size:12.5px;font-weight:800;color:var(--text-heading);white-space:nowrap;">Sakura Hana</div>
+            <div style="font-size:10px;font-weight:600;color:#f472b6;white-space:nowrap;">Nguyễn Đức Huy (Sakura)</div>
+          </div>
+          <button type="button" onclick="closeMobileSidebar()" class="icon-circle-btn mobile-close-only" title="Đóng menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" onclick="resetPromptExperience();closeMobileSidebar();" class="sb-new-btn">
+        <span style="color:#f472b6;font-size:16px;font-weight:800;">+</span>
+        <span>Cuộc trò chuyện Gemini mới</span>
+      </button>
+    </div>
+
+    <!-- Scrollable Middle Categories -->
+    <div class="sidebar-scroll">
+      <div class="sb-group-title">Các mảng chuyên mục</div>
+      <nav class="sb-nav-list">
+        <a href="#section-hero" onclick="closeMobileSidebar()" class="sb-link active-ai">
+          <span style="width:18px;text-align:center;">✦</span>
+          <span>Trợ lý Gemini AI</span>
+        </a>
+        <a href="#mang-1-official" onclick="closeMobileSidebar()" class="sb-link">
+          <span style="width:18px;text-align:center;color:#10b981;">🛡️</span>
+          <span>Mảng 1: Chính chủ Google</span>
+        </a>
+        <a href="#mang-2-gaming" onclick="closeMobileSidebar()" class="sb-link">
+          <span style="width:18px;text-align:center;color:#f43f5e;">🔥</span>
+          <span>Mảng 2: Gaming 240 FPS</span>
+        </a>
+        <a href="#mang-3-hieugllite" onclick="closeMobileSidebar()" class="sb-link">
+          <span style="width:18px;text-align:center;color:#ec4899;">✨</span>
+          <span>Mảng 3: Ứng dụng Hiếu GL Lite</span>
+        </a>
+        <a href="#mang-4-lightweight" onclick="closeMobileSidebar()" class="sb-link">
+          <span style="width:18px;text-align:center;color:#f59e0b;">🪶</span>
+          <span>Mảng 4: Nhẹ máy & Đa tab</span>
+        </a>
+        <a href="#mang-5-comparison" onclick="closeMobileSidebar()" class="sb-link">
+          <span style="width:18px;text-align:center;color:#a855f7;">📊</span>
+          <span>Mảng 5: Bảng so sánh</span>
+        </a>
+        <a href="#mang-6-optimization" onclick="closeMobileSidebar()" class="sb-link">
+          <span style="width:18px;text-align:center;color:#06b6d4;">🔧</span>
+          <span>Mảng 6: Fix lag máy cơ bản</span>
+        </a>
+        <a href="#mang-7-donate" onclick="closeMobileSidebar()" class="sb-link donate-link">
+          <span style="width:18px;text-align:center;">💗</span>
+          <span>Mảng 7: Ủng hộ (Donate)</span>
+        </a>
+        <a href="#mang-8-profile" onclick="closeMobileSidebar()" class="sb-link">
+          <span style="width:18px;text-align:center;color:#38bdf8;">🪪</span>
+          <span>Mảng 8: Thông tin cá nhân</span>
+        </a>
+      </nav>
+
+      <div class="sb-saved-box">
+        <div class="sb-saved-header">
+          <span>Giả lập đã lưu</span>
+          <span id="fav-count-badge" class="badge-count">0</span>
+        </div>
+        <div id="sidebar-fav-list" style="padding:0 4px;display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-muted);">
+          <p style="padding:4px 6px;font-size:11px;font-style:italic;">Chưa lưu giả lập nào.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Fixed Action Bar -->
+    <div class="sidebar-bottom">
+      <button type="button" onclick="closeMobileSidebar();openModal('donate-modal');" class="sb-bottom-qr">
+        <span style="width:18px;text-align:center;">📱</span>
+        <span>Mã QR Ủng hộ tác giả</span>
+      </button>
+
+      <button type="button" onclick="closeMobileSidebar();openCustomizeStudio();" class="sb-link">
+        <span style="width:18px;text-align:center;">🎨</span>
+        <span>Tùy chỉnh Avatar & Hình nền</span>
+      </button>
+
+      <button type="button" onclick="toggleTheme()" class="sb-link">
+        <span id="theme-emoji" style="width:18px;text-align:center;">☀️</span>
+        <span>Giao diện Sáng / Tối</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN WORKSPACE AREA ==================== -->
+  <div id="main-wrapper">
+    <!-- Sticky Top Header Bar -->
+    <header class="topbar">
+      <div class="brand-left">
+        <button type="button" onclick="toggleSidebar()" class="icon-circle-btn" title="Mở / Đóng thanh menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+
+        <a href="#section-hero" style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:22px;">🌸</span>
+          <div>
+            <div class="brand-title-row">
+              <span class="brand-name">Sakura Hana</span>
+            </div>
+            <div class="brand-author">Nguyễn Đức Huy (Sakura)</div>
+          </div>
+        </a>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" onclick="openModal('donate-modal')" class="btn-pill-donate" title="Ủng hộ tác giả">
+          <span>♥</span>
+          <span class="hide-mobile">Ủng hộ</span>
+        </button>
+
+        <button type="button" onclick="openCustomizeStudio()" class="user-avatar-pill" title="Cá nhân hóa Giao diện & Avatar">
+          <div id="header-avatar-box" class="user-avatar-circle"></div>
+          <span class="hide-mobile">Tùy chỉnh</span>
+        </button>
+
+        <button type="button" onclick="toggleTheme()" class="icon-circle-btn" title="Đổi giao diện Sáng/Tối">
+          <span id="header-theme-emoji">☀️</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="main-container">
+
+      <!-- ==================== HERO GREETING & GEMINI AI PROMPT BAR ==================== -->
+      <section id="section-hero" class="hero-section scroll-reveal is-revealed">
+        <div class="hero-pill">
+          <svg class="gemini-star-spin" width="16" height="16" viewBox="0 0 28 28" fill="none">
+            <path d="M14 0C14 7.73199 20.268 14 28 14C20.268 14 14 20.268 14 28C14 20.268 7.73199 14 0 14C7.73199 14 14 7.73199 14 0Z" fill="url(#gem_star)"/>
+            <defs>
+              <linearGradient id="gem_star" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#4285F4"/>
+                <stop offset="0.5" stop-color="#9B72CB"/>
+                <stop offset="1" stop-color="#F472B6"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <strong style="color:var(--text-heading);">Sakura Hana</strong>
+          <span style="color:#f472b6;font-weight:600;">• Nguyễn Đức Huy (Sakura)</span>
+        </div>
+
+        <h1 class="hero-title">
+          <span id="hero-greeting-name" class="gemini-gradient-text">Xin chào Game Thủ,</span><br />
+          <span class="hero-subline">Bạn muốn trải nghiệm giả lập nào hôm nay?</span>
+        </h1>
+
+        <!-- Gemini Prompt Box -->
+        <div class="prompt-card">
+          <form onsubmit="handlePromptSubmit(event)">
+            <div class="prompt-input-row">
+              <span style="color:#f472b6;font-size:18px;">✦</span>
+              <input id="gemini-prompt-input" type="text" placeholder="Nhắn gì cũng được với Gemini (tán gẫu, hỏi bài, lập trình, tính toán hoặc tư vấn giả lập)..." autocomplete="off" />
+              <button type="submit" class="prompt-send-btn" title="Gửi câu hỏi">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+              </button>
+            </div>
+
+            <div class="prompt-chips-row">
+              <span style="font-size:11px;color:var(--text-muted);">Gợi ý hỏi Gemini:</span>
+              <button type="button" onclick="triggerQuickPrompt('Giới thiệu về Hieu GL Lite 26.12.0 Updated (Official) và link tải trực tiếp')" class="chip-btn">✨ Hieu GL Lite 26.12.0</button>
+              <button type="button" onclick="triggerQuickPrompt('Máy mình RAM 8GB card rời chơi Free Fire & Liên Quân 120 FPS nên dùng giả lập nào mượt nhất?')" class="chip-btn">🎮 Máy RAM 8GB chơi Free Fire</button>
+              <button type="button" onclick="triggerQuickPrompt('So sánh Google Play Games PC và MSI App Player cho người thích sạch quảng cáo')" class="chip-btn">🛡️ Giả lập sạch không quảng cáo</button>
+              <button type="button" onclick="triggerQuickPrompt('Máy yếu RAM 4GB muốn treo nhiều tab cày game thì chọn LDPlayer 9 hay MEmu Play?')" class="chip-btn">📑 Treo nhiều acc / Máy yếu</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Gemini AI Multi-Turn Conversation Box -->
+        <div id="ai-response-box" class="ai-thread-box hidden">
+          <div class="ai-thread-header">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="chat-ai-avatar">✦</div>
+              <div>
+                <div style="font-size:13px;font-weight:800;color:#f472b6;display:flex;align-items:center;gap:8px;">
+                  <span>Sakura AI Smart Engine</span>
+                  <span id="ai-memory-pill" class="hidden" style="padding:2px 8px;border-radius:99px;background:rgba(59,130,246,0.16);color:#60a5fa;font-size:10.5px;"></span>
+                </div>
+                <div style="font-size:11px;color:var(--text-muted);">Hội thoại tự nhiên • Trả lời linh hoạt mọi chủ đề</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button type="button" onclick="resetPromptExperience()" style="font-size:11px;font-weight:700;color:var(--text-muted);padding:4px 10px;border-radius:99px;background:var(--bg-surface);">Làm mới</button>
+              <button type="button" onclick="document.getElementById('ai-response-box').classList.add('hidden')" style="color:var(--text-muted);font-size:15px;">✕</button>
+            </div>
+          </div>
+
+          <div id="ai-chat-history" class="ai-history"></div>
+        </div>
+      </section>
+
+      <!-- ==================== MẢNG 01: NHÓM CHÍNH CHỦ & KHÔNG QUẢNG CÁO ==================== -->
+      <section id="mang-1-official" class="mang-section scroll-reveal">
+        <div class="mang-header">
+          <div class="mang-title-group">
+            <div class="mang-icon-box" style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:#10b981;">🛡️</div>
+            <div>
+              <span class="mang-eyebrow" style="color:#10b981;">Mảng 01 • An toàn & Nguyên bản</span>
+              <h2 class="mang-heading">Nhóm Chính Chủ & Không Quảng Cáo</h2>
+            </div>
+          </div>
+          <span style="font-size:12px;color:var(--text-muted);">Đồng bộ tài khoản Google • Tải bộ cài trực tiếp về máy</span>
+        </div>
+        <div id="grid-mang-1"></div>
+      </section>
+
+      <!-- ==================== MẢNG 02: GAMING 240 FPS ==================== -->
+      <section id="mang-2-gaming" class="mang-section scroll-reveal">
+        <div class="mang-header">
+          <div class="mang-title-group">
+            <div class="mang-icon-box" style="background:rgba(244,63,94,0.15);border:1px solid rgba(244,63,94,0.3);color:#f43f5e;">🔥</div>
+            <div>
+              <span class="mang-eyebrow" style="color:#f43f5e;">Mảng 02 • Gaming 120–240 FPS</span>
+              <h2 class="mang-heading">Nhóm Hiệu Năng Cao & Gaming Chuyên Sâu</h2>
+            </div>
+          </div>
+          <span style="font-size:12px;color:var(--text-muted);">BlueStacks • MSI App Player • MuMu Vulkan</span>
+        </div>
+        <div id="grid-mang-2" class="grid-2"></div>
+      </section>
+
+      <!-- ==================== MẢNG 03: ỨNG DỤNG HIẾU GL LITE ==================== -->
+      <section id="mang-3-hieugllite" class="mang-section scroll-reveal">
+        <div class="mang-header">
+          <div class="mang-title-group">
+            <div class="mang-icon-box" style="background:rgba(236,72,153,0.15);border:1px solid rgba(236,72,153,0.3);color:#ec4899;">✨</div>
+            <div>
+              <span class="mang-eyebrow" style="color:#ec4899;">Mảng 03 • Trạm cài đặt chính thức</span>
+              <h2 class="mang-heading">Ứng Dụng Hiếu GL Lite</h2>
+            </div>
+          </div>
+          <span style="font-size:12px;color:var(--text-muted);">Cài đặt và quản lý các bản giả lập tinh gọn</span>
+        </div>
+        <div id="grid-mang-3"></div>
+      </section>
+
+      <!-- ==================== MẢNG 04: NHÓM NHẸ MÁY & ĐA NHIỆM MULTI-INSTANCE ==================== -->
+      <section id="mang-4-lightweight" class="mang-section scroll-reveal">
+        <div class="mang-header">
+          <div class="mang-title-group">
+            <div class="mang-icon-box" style="background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.3);color:#f59e0b;">🪶</div>
+            <div>
+              <span class="mang-eyebrow" style="color:#f59e0b;">Mảng 04 • Tối ưu RAM & Treo Auto</span>
+              <h2 class="mang-heading">Nhóm Nhẹ Máy & Đa Nhiệm Multi-Instance</h2>
+            </div>
+          </div>
+          <span style="font-size:12px;color:var(--text-muted);">Phù hợp máy RAM 4–8GB • Macro Script</span>
+        </div>
+        <div id="grid-mang-4" class="grid-3"></div>
+      </section>
+
+      <!-- ==================== MẢNG 05: BẢNG SO SÁNH THÔNG SỐ TRỰC QUAN ==================== -->
+      <section id="mang-5-comparison" class="mang-section scroll-reveal">
+        <div class="mang-header">
+          <div class="mang-title-group">
+            <div class="mang-icon-box" style="background:rgba(168,85,247,0.15);border:1px solid rgba(168,85,247,0.3);color:#a855f7;">📊</div>
+            <div>
+              <span class="mang-eyebrow" style="color:#a855f7;">Mảng 05 • Đối chiếu kỹ thuật</span>
+              <h2 class="mang-heading">Bảng So Sánh & Tải Trực Tiếp</h2>
+            </div>
+          </div>
+          <div class="filter-pills-row">
+            <button type="button" onclick="filterComparisonTable('all', this)" class="filter-pill-btn active">Tất cả (8)</button>
+            <button type="button" onclick="filterComparisonTable('noads', this)" class="filter-pill-btn">Không quảng cáo</button>
+            <button type="button" onclick="filterComparisonTable('240fps', this)" class="filter-pill-btn">240 FPS</button>
+            <button type="button" onclick="filterComparisonTable('light', this)" class="filter-pill-btn">Nhẹ RAM</button>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Trình giả lập</th>
+                <th>Nhân Android</th>
+                <th>Mức ăn RAM</th>
+                <th>FPS Tối đa</th>
+                <th>Quảng cáo</th>
+                <th>Hỗ trợ Hyper-V</th>
+                <th style="text-align:right;">Tải trực tiếp</th>
+              </tr>
+            </thead>
+            <tbody id="comparison-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== MẢNG 06: CẨM NANG TỐI ƯU PC ==================== -->
+      <section id="mang-6-optimization" class="mang-section scroll-reveal">
+        <div class="mang-header">
+          <div class="mang-title-group">
+            <div class="mang-icon-box" style="background:rgba(6,182,212,0.15);border:1px solid rgba(6,182,212,0.3);color:#06b6d4;">🔧</div>
+            <div>
+              <span class="mang-eyebrow" style="color:#06b6d4;">Mảng 06 • Kỹ thuật hệ thống</span>
+              <h2 class="mang-heading">Fix Lag Máy Cơ Bản & Tối Ưu PC</h2>
+            </div>
+          </div>
+          <span style="font-size:12px;color:var(--text-muted);">Khắc phục giật lag & lỗi 99%</span>
+        </div>
+
+        <div class="grid-3">
+          <div class="opt-card">
+            <div style="font-size:22px;">💻</div>
+            <h3 style="font-size:15.5px;font-weight:800;color:var(--text-heading);">1. Bật Virtualization (VT-x / AMD-V)</h3>
+            <p style="font-size:13px;color:var(--text-muted);">Bắt buộc bật trong BIOS để CPU xử lý trực tiếp lệnh ảo hóa Android, tăng hiệu năng gấp 3 lần.</p>
+            <div class="opt-note-box">
+              <div>• Mở <strong>Task Manager</strong> → Tab <strong>Performance</strong>.</div>
+              <div>• Kiểm tra dòng <em>Virtualization: Enabled</em>.</div>
+            </div>
+          </div>
+
+          <div class="opt-card">
+            <div style="font-size:22px;">🎨</div>
+            <h3 style="font-size:15.5px;font-weight:800;color:var(--text-heading);">2. Chọn Đồ Họa Vulkan vs DirectX</h3>
+            <p style="font-size:13px;color:var(--text-muted);"><strong>Vulkan</strong> tối ưu cực tốt cho game 3D nặng đời mới (Genshin, Wuthering Waves) trên card NVIDIA/AMD rời.</p>
+            <div class="opt-note-box">
+              <div>• <strong>Card rời (GTX/RTX):</strong> Chọn <strong>Vulkan</strong>.</div>
+              <div>• <strong>Card Onboard / Game 2D:</strong> Chọn <strong>DirectX / OpenGL</strong>.</div>
+            </div>
+          </div>
+
+          <div class="opt-card">
+            <div style="font-size:22px;">⌨️</div>
+            <h3 style="font-size:15.5px;font-weight:800;color:var(--text-heading);">3. Xử Lý Xung Đột Hyper-V</h3>
+            <p style="font-size:13px;color:var(--text-muted);">Google Play Games cần bật Hyper-V, còn giả lập cũ cần tắt. Chạy lệnh sau trong <strong>CMD (Admin)</strong>:</p>
+            <div class="opt-note-box" style="flex-direction:row;align-items:center;justify-content:space-between;gap:8px;font-family:var(--font-mono);font-size:11px;color:#fbbf24;">
+              <code style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">bcdedit /set hypervisorlaunchtype off</code>
+              <button type="button" onclick="copyHyperVCommand()" style="padding:4px 10px;border-radius:8px;background:var(--bg-card-hover);color:var(--text-heading);font-family:var(--font-sans);font-weight:700;flex-shrink:0;">Copy</button>
+            </div>
+          </div>
+
+          <div class="opt-card">
+            <div style="font-size:22px;">🎮</div>
+            <h3 style="font-size:15.5px;font-weight:800;color:var(--text-heading);">4. Tối Ưu FPS qua file BlueStacks</h3>
+            <p style="font-size:13px;color:var(--text-muted);">Có thể chỉnh các khóa FPS trong <code>bluestacks.conf</code> nếu phiên bản BlueStacks của bạn có hỗ trợ.</p>
+            <div class="opt-note-box">
+              <div><strong>Bước 1:</strong> Nhấn <kbd>Windows + E</kbd>, mở tab <strong>View (Xem)</strong> và bật <strong>Hidden items (Mục ẩn)</strong>.</div>
+              <div><strong>Bước 2:</strong> Dán <code>C:\ProgramData\BlueStacks_nxt</code> vào thanh địa chỉ File Explorer rồi nhấn Enter.</div>
+              <div><strong>Bước 3:</strong> Tìm <code>bluestacks.conf</code> và sao chép file ra Desktop để dự phòng trước khi chỉnh.</div>
+              <div><strong>Bước 4:</strong> Mở file bằng Notepad, nhấn <kbd>Ctrl + F</kbd> và tìm <code>fps</code>.</div>
+              <div>Chỉ sửa hai dòng FPS tối thiểu/tối đa nếu đúng các khóa này có trong file; giữ nguyên ba dòng FPS còn lại. Nhấn <kbd>Ctrl + S</kbd> để lưu.</div>
+            </div>
+          </div>
+
+          <div class="opt-card">
+            <div style="font-size:22px;">🧹</div>
+            <h3 style="font-size:15.5px;font-weight:800;color:var(--text-heading);">5. Fix lag máy tính cơ bản</h3>
+            <p style="font-size:13px;color:var(--text-muted);">Thử các bước tối ưu Windows an toàn trước khi chạy giả lập. Hiệu quả tùy cấu hình máy; hãy sao lưu dữ liệu và kiểm tra kỹ trước khi thay đổi thiết lập hệ thống.</p>
+            <div class="opt-note-box">
+              <div>• Tắt ứng dụng không cần thiết trong <strong>Startup apps</strong> và đóng ứng dụng nền đang chiếm tài nguyên.</div>
+              <div>• Xóa file tạm, dọn dẹp ổ đĩa và giữ đủ dung lượng trống.</div>
+              <div>• Kiểm tra mức sử dụng CPU, RAM và ổ đĩa trong <strong>Task Manager</strong> để tìm nguyên nhân gây chậm.</div>
+              <div>• Xem hướng dẫn đầy đủ về Fast Startup, bộ nhớ ảo, ứng dụng nền và nâng cấp RAM/SSD trong tài liệu.</div>
+            </div>
+            <a href="https://cdn.fbsbx.com/v/t59.2708-21/428550168_346398125050231_206585351996036967_n.docx/C%C3%A1ch-t%E1%BB%91i-%C6%B0u-win-10-win-11-Nguy%E1%BB%85n-%C4%90%E1%BB%A9c-Huy-.docx?_nc_cat=105&amp;ccb=1-7&amp;_nc_sid=2b0e22&amp;_nc_eui2=AeFAWr01E96kItlHXQ-YK6F1C18_wdjmq3cLXz_B2Oard-02f7uG4vyDNmZnD8nbK3R9Rg4i7z1bJq-Pagr0vhmd&amp;_nc_ohc=rkih25K2gNQQ7kNvwFgIzGG&amp;_nc_oc=AdpGhf4eehPKmFCI5_g2wLVBKmrcMgILE8EX_LjJ3pmF5S1e8plf5UK0dzsFGExObUw&amp;_nc_ad=z-m&amp;_nc_cid=0&amp;_nc_zt=7&amp;_nc_ht=cdn.fbsbx.com&amp;_nc_gid=9KNtUqNZGvA4_hsiwRpOiA&amp;_nc_ss=7a32e&amp;oh=03_Q7cD7AGtaj0ot8dXg_Ufwa8kSjcN2siZa_uJ0jKH-mUVhE3Cyw&amp;oe=6B19F831&amp;dl=1" target="_blank" rel="noopener noreferrer" class="mini-action-btn mini-btn-copy" style="align-self:flex-start;">
+              📥 Tải tài liệu Tối ưu máy cơ bản (.docx)
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MẢNG 07: ỦNG HỘ (DONATE) ==================== -->
+      <section id="mang-7-donate" class="mang-section scroll-reveal">
+        <div class="mang-header">
+          <div class="mang-title-group">
+            <div class="mang-icon-box" style="background:rgba(244,114,182,0.15);border:1px solid rgba(244,114,182,0.3);color:#f472b6;">💗</div>
+            <div>
+              <h2 class="mang-heading">Ủng Hộ (Donate)</h2>
+            </div>
+          </div>
+        </div>
+
+        <div class="donate-panel">
+          <div class="qr-gradient-border">
+            <div id="qr-render-main" class="qr-clean-white"></div>
+          </div>
+
+          <div class="donate-details-card">
+            <div>Ngân hàng : <span style="color:#60a5fa;font-weight:800;">Mb Bank</span></div>
+            <div>Stk : <span style="font-family:var(--font-mono);color:#f472b6;font-weight:800;">6368280209</span></div>
+            <div style="font-weight:800;letter-spacing:0.03em;color:var(--text-heading);">NGUYEN DUC HUY</div>
+            <div class="donate-thanks-line gemini-gradient-text">CÁM ƠN BẠN ĐÃ ỦNG HỘ :3</div>
+          </div>
+
+          <button type="button" onclick="copyBankAccount(this)" class="btn-copy-stk">
+            <span>📋</span>
+            <span>Sao chép STK (6368280209)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== MẢNG 08: THÔNG TIN CÁ NHÂN ==================== -->
+      <section id="mang-8-profile" class="mang-section scroll-reveal">
+        <div class="mang-header">
+          <div class="mang-title-group">
+            <div class="mang-icon-box" style="background:rgba(56,189,248,0.15);border:1px solid rgba(56,189,248,0.3);color:#38bdf8;">🪪</div>
+            <div>
+              <span class="mang-eyebrow" style="color:#38bdf8;">Mảng 08 • Liên hệ & Mạng xã hội</span>
+              <h2 class="mang-heading">Thông Tin Cá Nhân</h2>
+            </div>
+          </div>
+          <span style="font-size:12px;color:var(--text-muted);">Kết nối trực tiếp với tác giả Nguyễn Đức Huy ( Sakura )</span>
+        </div>
+
+        <div class="profile-info-panel">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+            <div style="font-size:17px;font-weight:800;color:var(--text-heading);letter-spacing:0.01em;">Nguyễn Đức Huy</div>
+            <div class="qr-gradient-border">
+              <div id="zalo-qr-render-main" class="qr-clean-white" style="width:216px;height:216px;padding:10px;"></div>
+            </div>
+            <div style="font-size:12.5px;color:var(--text-muted);font-weight:600;">Mã QR thêm bạn Zalo của tôi</div>
+          </div>
+
+          <div class="personal-details-card">
+            <div class="personal-row">
+              <div class="personal-row-left">
+                <span class="personal-num-badge">1</span>
+                <span style="color:var(--text-muted);font-weight:600;">Zalo :</span>
+                <span style="font-family:var(--font-mono);font-weight:800;color:#38bdf8;font-size:14.5px;">0792553650</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <button type="button" onclick="copyQuickText('0792553650', 'số Zalo')" class="mini-action-btn mini-btn-copy">📋 Copy</button>
+                <a href="https://zalo.me/0792553650" target="_blank" rel="noopener noreferrer" class="mini-action-btn mini-btn-zalo">
+                  <span>Zalo ↗</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="personal-row">
+              <div class="personal-row-left">
+                <span class="personal-num-badge">2</span>
+                <span style="color:var(--text-muted);font-weight:600;">SĐT :</span>
+                <span style="font-family:var(--font-mono);font-weight:800;color:#34d399;font-size:14.5px;">0366367890</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <button type="button" onclick="copyQuickText('0366367890', 'SĐT')" class="mini-action-btn mini-btn-copy">📋 Copy</button>
+                <a href="tel:0366367890" class="mini-action-btn mini-btn-copy" title="Gọi trực tiếp">📞 Gọi</a>
+              </div>
+            </div>
+
+            <div class="personal-row">
+              <div class="personal-row-left">
+                <span class="personal-num-badge">3</span>
+                <span style="color:var(--text-muted);font-weight:600;">Facebook :</span>
+                <span style="font-weight:800;color:var(--text-heading);">Nguyễn Đức Huy ( Sakura )</span>
+              </div>
+              <a href="https://www.facebook.com/ytbsakurapreset/" target="_blank" rel="noopener noreferrer" class="mini-action-btn mini-btn-fb">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/></svg>
+                <span>Facebook ↗</span>
+              </a>
+            </div>
+
+            <div class="personal-row">
+              <div class="personal-row-left">
+                <span class="personal-num-badge">4</span>
+                <span style="color:var(--text-muted);font-weight:600;">TikTok :</span>
+                <span style="font-weight:800;color:var(--text-heading);">Sakura Hana</span>
+              </div>
+              <a href="https://www.tiktok.com/@sakurapreset" target="_blank" rel="noopener noreferrer" class="mini-action-btn mini-btn-tiktok">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+                <span>TikTok ↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-bar">
+      <div class="footer-inner">
+        <div>
+          <strong style="color:var(--text-heading);">🌸 Sakura Hana</strong>
+          <span style="margin:0 6px;">•</span>
+          <span style="color:#f472b6;font-weight:600;">Nguyễn Đức Huy (Sakura)</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:16px;">
+          <a href="#section-hero">Gemini AI</a>
+          <a href="#mang-5-comparison">So sánh</a>
+          <a href="#mang-7-donate" style="color:#f472b6;font-weight:700;">Ủng hộ</a>
+          <a href="#mang-8-profile" style="color:#38bdf8;font-weight:700;">Liên hệ</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== MODAL 1: ỦNG HỘ (DONATE QR MODAL) ==================== -->
+  <div id="donate-modal" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event, 'donate-modal')">
+    <div class="modal-box" style="text-align:center;">
+      <div class="modal-head">
+        <div style="font-size:15px;font-weight:800;color:var(--text-heading);">Ủng Hộ (Donate)</div>
+        <button type="button" onclick="closeModal('donate-modal')" class="icon-circle-btn">✕</button>
+      </div>
+      <div class="modal-body" style="align-items:center;">
+        <div class="qr-gradient-border">
+          <div id="qr-render-modal" class="qr-clean-white"></div>
+        </div>
+
+        <div class="donate-details-card">
+          <div>Ngân hàng : <span style="color:#60a5fa;font-weight:800;">Mb Bank</span></div>
+          <div>Stk : <span style="font-family:var(--font-mono);color:#f472b6;font-weight:800;">6368280209</span></div>
+          <div style="font-weight:800;color:var(--text-heading);">NGUYEN DUC HUY</div>
+          <div class="donate-thanks-line gemini-gradient-text">CÁM ƠN BẠN ĐÃ ỦNG HỘ :3</div>
+        </div>
+
+        <button type="button" onclick="copyBankAccount(this)" class="btn-copy-stk" style="width:100%;">
+          <span>📋</span>
+          <span>Sao chép STK (6368280209)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: CÁ NHÂN HÓA GIAO DIỆN & AVATAR ==================== -->
+  <div id="customize-modal" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event, 'customize-modal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:18px;">🎨</span>
+          <div style="font-size:15.5px;font-weight:800;color:var(--text-heading);">Cá nhân hóa Giao diện & Avatar</div>
+        </div>
+        <button type="button" onclick="closeModal('customize-modal')" class="icon-circle-btn">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div>
+          <label class="field-label">1. Thay đổi Hình đại diện (Avatar)</label>
+          <div class="studio-panel">
+            <div class="avatar-preview-ring">
+              <div id="studio-avatar-preview" class="avatar-preview-inner"></div>
+            </div>
+
+            <input id="avatar-file-input" type="file" accept="image/*" class="hidden" onchange="handleAvatarFileUpload(event)" />
+            <button type="button" onclick="document.getElementById('avatar-file-input').click()" class="btn-pink-pill">
+              <span>⬆️</span>
+              <span>Tải ảnh từ máy</span>
+            </button>
+
+            <div style="display:flex;align-items:center;gap:8px;width:100%;">
+              <input id="avatar-url-input" type="url" placeholder="Hoặc dán đường dẫn (URL) hình" class="field-input" style="flex:1;padding:8px 12px;font-size:12px;" />
+              <button type="button" onclick="applyAvatarUrl()" class="btn-ghost-sm" style="background:var(--bg-card-hover);border:1px solid var(--border-subtle);padding:8px 14px;">Áp dụng</button>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:10px;margin-top:10px;">
+            <span style="font-size:11.5px;color:var(--text-muted);white-space:nowrap;">Mẫu có sẵn:</span>
+            <div id="avatar-presets-strip" class="avatar-presets-strip"></div>
+          </div>
+        </div>
+
+        <div style="padding-top:12px;border-top:1px solid var(--border-subtle);display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <label class="field-label" style="margin-bottom:0;">2. Thay đổi Hình nền (Wallpaper)</label>
+            <input id="wallpaper-file-input" type="file" accept="image/*" class="hidden" onchange="handleWallpaperFileUpload(event)" />
+            <button type="button" onclick="document.getElementById('wallpaper-file-input').click()" class="btn-purple-pill">
+              <span>🖼️</span>
+              <span>Tải ảnh nền từ máy</span>
+            </button>
+          </div>
+
+          <div id="wallpaper-presets-grid" class="wallpaper-grid"></div>
+
+          <div class="sliders-box">
+            <div class="slider-row">
+              <div class="slider-header">
+                <span>Độ phủ nền (Dim)</span>
+                <span id="dim-value-label" style="color:#ec4899;font-family:var(--font-mono);">85%</span>
+              </div>
+              <input id="slider-bg-dim" type="range" min="20" max="95" value="85" oninput="updateWallpaperEffects()" class="sakura-slider pink-track" />
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-header">
+                <span>Độ mờ hậu cảnh (Blur)</span>
+                <span id="blur-value-label" style="color:#a855f7;font-family:var(--font-mono);">4px</span>
+              </div>
+              <input id="slider-bg-blur" type="range" min="0" max="20" value="4" oninput="updateWallpaperEffects()" class="sakura-slider purple-track" />
+            </div>
+          </div>
+        </div>
+
+        <button type="button" onclick="closeModal('customize-modal')" class="btn-grad-sm" style="width:100%;padding:11px;font-size:13px;">Lưu & Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: CHI TIẾT GIẢ LẬP ==================== -->
+  <div id="emu-detail-modal" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event, 'emu-detail-modal')">
+    <div class="modal-box wide">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div id="md-icon" class="emu-svg-wrap" style="width:42px;height:42px;"></div>
+          <div>
+            <div id="md-title" style="font-size:17px;font-weight:800;color:var(--text-heading);"></div>
+            <div id="md-subtitle" style="font-size:11.5px;color:var(--text-muted);"></div>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('emu-detail-modal')" class="icon-circle-btn">✕</button>
+      </div>
+      <div id="md-body-content" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== VANILLA JAVASCRIPT (100% SELF-CONTAINED & NULL-SAFE) ==================== -->
+  <script>
+    // 1. LOGO RIÊNG CHO TỪNG TRÌNH GIẢ LẬP & HUB
+    const emulatorLogos = {
+      gpg: `<img src="./images%20(2).jpg" alt="Google Play Games" />`,
+      hieugllite: `<img src="./channels4_profile.jpg" alt="Hiếu GL Lite" />`,
+      bluestacks: `<img src="./1234.jpg" alt="BlueStacks" />`,
+      msi: `<img src="./App-player-icon.364a07c9.png" alt="MSI App Player" />`,
+      mumu: `<img src="./4567.jpg" alt="MuMu Player" />`,
+      ldplayer: `<img src="./ldplayer.jpg" alt="LDPlayer" />`,
+      nox: `<img src="./install_icon.png" alt="NoxPlayer" />`,
+      memu: `<img src="./MEmu1.png" alt="MEmu Play" />`
+    };
+
+    // 2. BỘ 8 AVATAR VECTOR SVG MẪU CÓ SẴN
+    const avatarPresets = [
+      { id: 'cyber-red', svg: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="40" fill="#ef4444"/><rect x="14" y="24" width="52" height="18" rx="6" fill="#18181b"/><polygon points="20,24 30,24 24,42 14,42" fill="rgba(255,255,255,0.22)"/><rect x="26" y="31" width="6" height="5" rx="1.5" fill="#60a5fa"/><rect x="48" y="31" width="6" height="5" rx="1.5" fill="#60a5fa"/><path d="M31 48H49C49 54 45 58 40 58C35 58 31 54 31 48Z" fill="#ffffff"/><rect x="36" y="48" width="8" height="3.5" fill="#18181b"/></svg>` },
+      { id: 'lava-bot', svg: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="40" fill="#ea580c"/><circle cx="25" cy="36" r="4" fill="#fde047"/><circle cx="55" cy="36" r="4" fill="#fde047"/><rect x="24" y="48" width="32" height="8" rx="4" fill="#18181b"/><path d="M27 52H33L36 49L40 55L44 49L47 52H53" stroke="#34d399" stroke-width="2" fill="none"/></svg>` },
+      { id: 'punk-kid', svg: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="40" fill="#27272a"/><path d="M28 24L35 12L40 20L46 11L52 24Z" fill="#dc2626"/><circle cx="40" cy="44" r="20" fill="#78350f"/><path d="M28 40C30 37 34 37 36 40M44 40C46 37 50 37 52 40" stroke="#18181b" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M34 50Q40 55 46 50" stroke="#18181b" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>` },
+      { id: 'sick-sun', svg: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="40" fill="#facc15"/><path d="M22 36Q27 32 32 36" stroke="#18181b" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="52" cy="35" r="4.5" fill="#18181b"/><path d="M34 52Q40 48 46 52" stroke="#18181b" stroke-width="3" stroke-linecap="round" fill="none"/><rect x="43" y="49" width="24" height="5" rx="2.5" transform="rotate(-24 43 49)" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/><circle cx="63" cy="42" r="3.5" fill="#ef4444"/></svg>` },
+      { id: 'pixel-dev', svg: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="40" fill="#475569"/><rect x="24" y="22" width="32" height="32" rx="4" fill="#d97706"/><rect x="24" y="18" width="32" height="8" fill="#fef08a"/><rect x="22" y="32" width="16" height="8" fill="#1e293b"/><rect x="42" y="32" width="16" height="8" fill="#1e293b"/><rect x="26" y="34" width="8" height="4" fill="#38bdf8"/><rect x="46" y="34" width="8" height="4" fill="#38bdf8"/><path d="M20 56H60V74H20Z" fill="#2563eb"/></svg>` },
+      { id: 'sakura-fox', svg: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="40" fill="#db2777"/><polygon points="20,34 24,14 36,28" fill="#fff"/><polygon points="60,34 56,14 44,28" fill="#fff"/><circle cx="40" cy="45" r="19" fill="#fff"/><circle cx="33" cy="42" r="2.8" fill="#18181b"/><circle cx="47" cy="42" r="2.8" fill="#18181b"/><polygon points="37,48 43,48 40,52" fill="#f43f5e"/></svg>` },
+      { id: 'neon-cat', svg: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="40" fill="#4f46e5"/><polygon points="22,36 24,16 37,28" fill="#a855f7"/><polygon points="58,36 56,16 43,28" fill="#a855f7"/><circle cx="40" cy="44" r="18" fill="#1e1b4b"/><circle cx="33" cy="42" r="3.5" fill="#22d3ee"/><circle cx="47" cy="42" r="3.5" fill="#22d3ee"/><path d="M35 50Q40 54 45 50" stroke="#f472b6" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>` },
+      { id: 'emerald-slime', svg: `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><circle cx="40" cy="40" r="40" fill="#065f46"/><path d="M20 52C20 34 30 24 40 24C50 24 60 34 60 52C60 58 50 60 40 60C30 60 20 58 20 52Z" fill="#10b981"/><circle cx="33" cy="43" r="3" fill="#064e3b"/><circle cx="47" cy="43" r="3" fill="#064e3b"/><path d="M36 49Q40 52 44 49" stroke="#064e3b" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>` }
+    ];
+
+    // 3. BỘ 6 PRESET HÌNH NỀN (WALLPAPER) ĐỒ HỌA SVG VECTOR TỰ CHỨA 100%
+    function encodeSvgDataUrl(svgString) {
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svgString.trim());
+    }
+
+    const wallpaperPresets = [
+      {
+        id: 'none',
+        title: 'Mặc định',
+        subtitle: 'Sakura Aurora',
+        bgCss: 'radial-gradient(circle at 20% 20%, #2a1829 0%, #131314 100%)',
+        imageUrl: 'none'
+      },
+      {
+        id: 'sakura-blossom',
+        title: 'Sakura Blossom',
+        subtitle: 'Hoa anh đào',
+        bgCss: 'linear-gradient(135deg, #f9a8d4 0%, #9d174d 50%, #31102f 100%)',
+        imageUrl: encodeSvgDataUrl(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="sb_bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fbcfe8"/>
+                <stop offset="45%" stop-color="#be185d"/>
+                <stop offset="100%" stop-color="#1e0b24"/>
+              </linearGradient>
+              <radialGradient id="sb_glow1" cx="0.25" cy="0.3" r="0.35">
+                <stop offset="0%" stop-color="#f472b6" stop-opacity="0.55"/>
+                <stop offset="100%" stop-color="#f472b6" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="sb_glow2" cx="0.78" cy="0.7" r="0.4">
+                <stop offset="0%" stop-color="#fb7185" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#fb7185" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="1280" height="720" fill="url(#sb_bg)"/>
+            <rect width="1280" height="720" fill="url(#sb_glow1)"/>
+            <rect width="1280" height="720" fill="url(#sb_glow2)"/>
+            <path d="M-20,150 Q420,280 860,80" stroke="#4c0519" stroke-width="14" stroke-linecap="round" fill="none" opacity="0.65"/>
+            <path d="M460,200 Q720,290 1050,190" stroke="#4c0519" stroke-width="9" stroke-linecap="round" fill="none" opacity="0.5"/>
+            <g fill="#fff1f2" opacity="0.82">
+              <circle cx="210" cy="185" r="16"/><circle cx="380" cy="215" r="20"/><circle cx="560" cy="175" r="14"/>
+              <circle cx="740" cy="120" r="18"/><circle cx="880" cy="225" r="22"/><circle cx="1010" cy="185" r="15"/>
+              <circle cx="280" cy="430" r="12"/><circle cx="620" cy="490" r="16"/><circle cx="960" cy="520" r="19"/>
+            </g>
+            <g fill="#fbcfe8" opacity="0.7">
+              <circle cx="240" cy="205" r="12"/><circle cx="410" cy="195" r="14"/><circle cx="770" cy="145" r="13"/>
+              <circle cx="910" cy="205" r="16"/><circle cx="140" cy="560" r="14"/><circle cx="1140" cy="390" r="18"/>
+            </g>
+          </svg>
+        `)
+      },
+      {
+        id: 'neon-wave',
+        title: 'Neon Wave',
+        subtitle: 'Sóng Neon',
+        bgCss: 'linear-gradient(135deg, #f59e0b 0%, #7c3aed 48%, #0284c7 100%)',
+        imageUrl: encodeSvgDataUrl(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="nw_bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f59e0b"/>
+                <stop offset="48%" stop-color="#7c3aed"/>
+                <stop offset="100%" stop-color="#0284c7"/>
+              </linearGradient>
+              <linearGradient id="nw_w1" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#ec4899" stop-opacity="0.65"/>
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.65"/>
+              </linearGradient>
+            </defs>
+            <rect width="1280" height="720" fill="url(#nw_bg)"/>
+            <path d="M0,430 C340,220 760,620 1280,310 L1280,720 L0,720 Z" fill="#0f172a" opacity="0.58"/>
+            <path d="M0,510 C420,350 840,670 1280,440 L1280,720 L0,720 Z" fill="url(#nw_w1)"/>
+            <path d="M0,430 C340,220 760,620 1280,310" stroke="#f472b6" stroke-width="5" fill="none" opacity="0.85"/>
+            <path d="M0,510 C420,350 840,670 1280,440" stroke="#38bdf8" stroke-width="4" fill="none" opacity="0.85"/>
+          </svg>
+        `)
+      },
+      {
+        id: 'esports-arena',
+        title: 'Esports Arena',
+        subtitle: 'Đấu trường Gaming',
+        bgCss: 'linear-gradient(135deg, #1e293b 0%, #991b1b 52%, #090d16 100%)',
+        imageUrl: encodeSvgDataUrl(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="ea_bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0f172a"/>
+                <stop offset="50%" stop-color="#881337"/>
+                <stop offset="100%" stop-color="#020617"/>
+              </linearGradient>
+            </defs>
+            <rect width="1280" height="720" fill="url(#ea_bg)"/>
+            <polygon points="0,0 520,720 0,720" fill="#f43f5e" opacity="0.22"/>
+            <polygon points="1280,0 760,720 1280,720" fill="#3b82f6" opacity="0.24"/>
+            <polygon points="640,90 1080,360 640,630 200,360" stroke="#f472b6" stroke-width="4" fill="none" opacity="0.5"/>
+            <polygon points="640,160 980,360 640,560 300,360" stroke="#38bdf8" stroke-width="2.5" fill="none" opacity="0.45"/>
+          </svg>
+        `)
+      },
+      {
+        id: 'deep-galaxy',
+        title: 'Deep Galaxy',
+        subtitle: 'Dải ngân hà',
+        bgCss: 'radial-gradient(circle at 65% 35%, #312e81 0%, #090a0f 85%)',
+        imageUrl: encodeSvgDataUrl(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <radialGradient id="dg_bg" cx="0.65" cy="0.35" r="0.75">
+                <stop offset="0%" stop-color="#4338ca"/>
+                <stop offset="45%" stop-color="#1e1b4b"/>
+                <stop offset="100%" stop-color="#030712"/>
+              </radialGradient>
+              <radialGradient id="dg_neb" cx="0.35" cy="0.65" r="0.45">
+                <stop offset="0%" stop-color="#db2777" stop-opacity="0.38"/>
+                <stop offset="100%" stop-color="#db2777" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="1280" height="720" fill="url(#dg_bg)"/>
+            <rect width="1280" height="720" fill="url(#dg_neb)"/>
+            <g fill="#ffffff" opacity="0.88">
+              <circle cx="140" cy="110" r="2.2"/><circle cx="290" cy="240" r="1.6"/><circle cx="450" cy="95" r="2.8"/>
+              <circle cx="620" cy="180" r="1.8"/><circle cx="840" cy="130" r="3"/><circle cx="1050" cy="210" r="2"/>
+              <circle cx="1180" cy="120" r="2.5"/><circle cx="190" cy="490" r="2.4"/><circle cx="380" cy="610" r="1.8"/>
+              <circle cx="570" cy="440" r="2.6"/><circle cx="790" cy="540" r="2"/><circle cx="990" cy="470" r="3"/>
+              <circle cx="1140" cy="610" r="2.2"/><circle cx="710" cy="310" r="1.5"/><circle cx="510" cy="340" r="2"/>
+            </g>
+            <circle cx="832" cy="252" r="54" fill="#818cf8" opacity="0.22"/>
+            <ellipse cx="832" cy="252" rx="115" ry="26" transform="rotate(-18 832 252)" stroke="#f472b6" stroke-width="3" fill="none" opacity="0.6"/>
+          </svg>
+        `)
+      },
+      {
+        id: 'cyber-retro',
+        title: 'Cyber Retro',
+        subtitle: 'Hoàng hôn Synthwave',
+        bgCss: 'linear-gradient(180deg, #1e1b4b 0%, #831843 58%, #09090b 100%)',
+        imageUrl: encodeSvgDataUrl(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="cr_bg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1e1b4b"/>
+                <stop offset="58%" stop-color="#9d174d"/>
+                <stop offset="100%" stop-color="#09090b"/>
+              </linearGradient>
+              <linearGradient id="cr_sun" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fde047"/>
+                <stop offset="100%" stop-color="#ec4899"/>
+              </linearGradient>
+            </defs>
+            <rect width="1280" height="720" fill="url(#cr_bg)"/>
+            <circle cx="640" cy="340" r="150" fill="url(#cr_sun)"/>
+            <rect x="0" y="430" width="1280" height="290" fill="#09090b" opacity="0.78"/>
+            <g stroke="#22d3ee" stroke-width="2.5" opacity="0.6">
+              <line x1="0" y1="455" x2="1280" y2="455"/><line x1="0" y1="495" x2="1280" y2="495"/>
+              <line x1="0" y1="545" x2="1280" y2="545"/><line x1="0" y1="605" x2="1280" y2="605"/>
+              <line x1="0" y1="675" x2="1280" y2="675"/><line x1="640" y1="430" x2="640" y2="720"/>
+              <line x1="480" y1="430" x2="220" y2="720"/><line x1="800" y1="430" x2="1060" y2="720"/>
+              <line x1="320" y1="430" x2="0" y2="620"/><line x1="960" y1="430" x2="1280" y2="620"/>
+            </g>
+          </svg>
+        `)
+      }
+    ];
+
+    // 4. DỮ LIỆU 8 TRÌNH GIẢ LẬP & HUB CÀI ĐẶT ANDROID
+    const emulatorsData = [
+      {
+        id: 'gpg',
+        name: 'Google Play Games (PC)',
+        group: 1,
+        tag: 'Chính chủ Google • 0% Quảng cáo',
+        tagColor: 'background:rgba(16,185,129,0.16);color:#34d399;border:1px solid rgba(16,185,129,0.3);',
+        icon: emulatorLogos.gpg,
+        developer: 'Google LLC',
+        version: 'v24.11 Official Beta',
+        fileSize: '742 MB',
+        fileName: 'Install-GooglePlayGames.exe',
+        directReleaseUrl: 'https://dl.google.com/tag/s/CiZ7NDdCMDdENzEtNTA1RC00NjY1LUFGRDQtNDk3MkEzMEM2NTMwfRIEYmV0YRokCiIIChIZb3JnYW5pYy1taWNyb3NpdGUtd2luZG93cyjY0tQJKisI7gsSJns1OTBmY2IxYS04OWEyLTRlMDUtOTQ0MS02MDVlOTQ4Yjc5ZDl9SgJ2aVIEYnBoZQ/play/games/install/Install-GooglePlayGames.exe',
+        androidVer: 'Android 13 / 14',
+        ramUsage: 'Trung bình (~1.8 GB)',
+        maxFps: '120 FPS',
+        ads: 'Không có',
+        hyperV: 'Bắt buộc bật',
+        osSupport: 'Windows 10 / 11 (SSD)',
+        desc: 'Nền tảng chính thức từ Google cho phép chơi game Android trực tiếp trên Windows với độ bảo mật tuyệt đối, không quảng cáo rác và đồng bộ tiến trình liền mạch.',
+        pros: ['100% chính chủ Google, an toàn tuyệt đối cho tài khoản game', 'Không quảng cáo, không phần mềm rác đi kèm', 'Đồng bộ dữ liệu tức thì giữa điện thoại và PC'],
+        cons: ['Kho game được Google kiểm duyệt nên chưa hỗ trợ mọi file APK ngoài', 'Yêu cầu ổ cứng SSD và bật Windows Hypervisor Platform'],
+        specs: { minCpu: '4 nhân vật lý', minRam: '8 GB RAM', minGpu: 'Intel UHD 630', recCpu: '8 nhân (i5 Gen 10+)', recRam: '16 GB RAM', recGpu: 'GTX 1050 / RTX 3050+' },
+        games: ['Clash of Clans', 'Genshin Impact', 'Honkai: Star Rail', 'Free Fire MAX', 'Arknights'],
+        url: 'https://play.google.com/googleplaygames'
+      },
+      {
+        id: 'hieugllite',
+        name: 'Hieu GL Lite 26.12.0 Updated (Official)',
+        group: 3,
+        tag: 'Trạm Cài Đặt Chính Thức • BlueStacks 5.22+',
+        tagColor: 'background:rgba(236,72,153,0.18);color:#f472b6;border:1px solid rgba(236,72,153,0.38);',
+        icon: emulatorLogos.hieugllite,
+        developer: 'Hiếu GL Lite (Đoàn Văn Hiếu)',
+        version: '26.12.0 Updated (Official)',
+        fileSize: 'GitHub Release',
+        fileName: 'HieuGLLiteAppsSetup.exe',
+        directReleaseUrl: 'https://github.com/ShilukaYT/HieuGLLite-Files/releases/download/261200/HieuGLLiteAppsSetup.exe',
+        androidVer: 'Android 9 / 11 / 13 (BS 5.22+)',
+        ramUsage: 'Siêu nhẹ (~900 MB)',
+        maxFps: '240 FPS',
+        ads: 'Không có',
+        hyperV: 'Tương thích tốt',
+        osSupport: 'Windows 10 2004+ / 11 (64-bit)',
+        desc: 'Mình xin chính thức giới thiệu dự án tâm huyết tiếp theo: Hiếu GL Lite!\n\nĐây sẽ là "trạm dừng chân" chính thức để các bạn cài đặt các bản giả lập từ Hiếu GL Lite (Đoàn Văn Hiếu), đặc biệt là các dòng "họ" BlueStacks như MSI App Player, BlueStacks China... (Áp dụng từ bản 5.22 trở đi nhé).\n\nKhông chỉ dừng lại ở việc cài đặt, sắp tới mình sẽ cập nhật thêm các tính năng cực tiện lợi như:\n- Tùy chỉnh cấu hình giả lập chuyên sâu.\n- Cài đặt trực tiếp các ứng dụng Android yêu thích.',
+        runtimeRequirementsHtml: `
+          <div style="padding:16px;border-radius:18px;background:rgba(15,17,26,0.75);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;align-items:center;gap:9px;">
+              <span style="width:22px;height:22px;border-radius:50%;border:2px solid #f59e0b;color:#f59e0b;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex-shrink:0;">!</span>
+              <span style="font-weight:800;font-size:15.5px;color:#ffffff;">Lưu ý hệ thống</span>
+            </div>
+            <p style="margin:0;font-size:13px;color:#cbd5e1;line-height:1.55;">
+              Trình khởi chạy yêu cầu các thành phần sau để hoạt động ổn định. Hãy cài đặt nếu máy bạn chưa có:
+            </p>
+            <div style="padding:14px;border-radius:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:#ffffff;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="2" y1="12" x2="22" y2="12"></line>
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                </svg>
+                <span>WebView2 Runtime</span>
+              </div>
+              <a href="https://developer.microsoft.com/en-us/microsoft-edge/webview2/?form=MA13LH&cs=1856630252" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;width:100%;padding:9px 14px;border-radius:99px;background:rgba(14,165,233,0.16);border:1px solid rgba(14,165,233,0.28);color:#38bdf8;font-weight:800;font-size:13px;text-decoration:none;transition:all 0.2s ease;">
+                Tải WebView2
+              </a>
+            </div>
+            <div style="padding:14px;border-radius:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:#ffffff;">
+                <span style="color:#a855f7;font-weight:900;font-size:12px;letter-spacing:-0.4px;font-family:var(--font-mono);">.NET</span>
+                <span>.NET 10 Desktop Runtime</span>
+              </div>
+              <a href="https://dotnet.microsoft.com/en-us/download/dotnet/10.0" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;width:100%;padding:9px 14px;border-radius:99px;background:rgba(139,92,246,0.18);border:1px solid rgba(139,92,246,0.32);color:#c084fc;font-weight:800;font-size:13px;text-decoration:none;transition:all 0.2s ease;">
+                Tải .NET 10
+              </a>
+            </div>
+          </div>
+        `,
+        detailHtml: `
+          <div style="display:flex;flex-direction:column;gap:14px;line-height:1.68;font-size:13.5px;">
+            <div>
+              <div style="font-weight:800;font-size:14.5px;color:var(--text-heading);margin-bottom:4px;">Có gì mới ở phiên bản 26.12.0:</div>
+              <div style="display:flex;flex-direction:column;gap:3px;padding-left:4px;">
+                <div>- Công cụ mới: Sửa lỗi độ nhạy Free Fire VN cho BlueStacks/MSI (Chỉ khu vực Việt Nam)</div>
+                <div>- Google Play Games giờ đây có thể cài ở bất cứ vị trí nào</div>
+                <div>- Thêm các công cụ quản lý hình nền được tải trên máy</div>
+                <div>- Thêm chức năng tắt GPU xử lý hình ảnh</div>
+                <div>- Sửa một số lỗi và cải tiến một số tính năng khác</div>
+              </div>
+            </div>
+            <div>
+              <div style="font-weight:800;font-size:14.5px;color:var(--text-heading);margin-bottom:4px;">Yêu cầu phần mềm:</div>
+              <div style="display:flex;flex-direction:column;gap:3px;padding-left:4px;">
+                <div>- Sử dụng HĐH từ Windows 10 2004 (64-bit) trở đi (Không biết có thể xem trong About this PC)</div>
+                <div>- Đã cài đặt .NET 10 Desktop Runtime (nếu chưa cài sẽ có link ngay khi mở)</div>
+                <div>- Đã cài đặt Microsoft Edge Webview2 Runtime từ phiên bản 150 trở lên (nếu chưa cài sẽ có popup cài đặt)</div>
+              </div>
+            </div>
+
+            <!-- KHỐI LƯU Ý HỆ THỐNG & NÚT TẢI RUNTIME -->
+            <div style="padding:16px;border-radius:18px;background:rgba(15,17,26,0.75);border:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;align-items:center;gap:9px;">
+                <span style="width:22px;height:22px;border-radius:50%;border:2px solid #f59e0b;color:#f59e0b;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex-shrink:0;">!</span>
+                <span style="font-weight:800;font-size:15.5px;color:#ffffff;">Lưu ý hệ thống</span>
+              </div>
+              <p style="margin:0;font-size:13px;color:#cbd5e1;line-height:1.55;">
+                Trình khởi chạy yêu cầu các thành phần sau để hoạt động ổn định. Hãy cài đặt nếu máy bạn chưa có:
+              </p>
+
+              <!-- Thẻ WebView2 Runtime -->
+              <div style="padding:14px;border-radius:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);display:flex;flex-direction:column;gap:10px;">
+                <div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:#ffffff;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                  </svg>
+                  <span>WebView2 Runtime</span>
+                </div>
+                <a href="https://developer.microsoft.com/en-us/microsoft-edge/webview2/?form=MA13LH&cs=1856630252" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;width:100%;padding:9px 14px;border-radius:99px;background:rgba(14,165,233,0.16);border:1px solid rgba(14,165,233,0.28);color:#38bdf8;font-weight:800;font-size:13px;text-decoration:none;transition:all 0.2s ease;">
+                  Tải WebView2
+                </a>
+              </div>
+
+              <!-- Thẻ .NET 10 Desktop Runtime -->
+              <div style="padding:14px;border-radius:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);display:flex;flex-direction:column;gap:10px;">
+                <div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:#ffffff;">
+                  <span style="color:#a855f7;font-weight:900;font-size:12px;letter-spacing:-0.4px;font-family:var(--font-mono);">.NET</span>
+                  <span>.NET 10 Desktop Runtime</span>
+                </div>
+                <a href="https://dotnet.microsoft.com/en-us/download/dotnet/10.0" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;width:100%;padding:9px 14px;border-radius:99px;background:rgba(139,92,246,0.18);border:1px solid rgba(139,92,246,0.32);color:#c084fc;font-weight:800;font-size:13px;text-decoration:none;transition:all 0.2s ease;">
+                  Tải .NET 10
+                </a>
+              </div>
+            </div>
+          </div>
+        `,
+        pros: [
+          'Công cụ mới: Sửa lỗi độ nhạy Free Fire VN cho BlueStacks/MSI (Chỉ khu vực Việt Nam)',
+          'Google Play Games giờ đây có thể cài ở bất cứ vị trí nào',
+          'Thêm các công cụ quản lý hình nền được tải trên máy & chức năng tắt GPU xử lý hình ảnh'
+        ],
+        cons: [
+          'Yêu cầu Windows 10 2004 (64-bit) trở đi, .NET 10 Desktop Runtime và Edge Webview2 Runtime 150+'
+        ],
+        specs: { minCpu: 'Intel / AMD 2 nhân (VT-x)', minRam: '4 GB RAM', minGpu: 'DirectX 11 / OpenGL', recCpu: 'Intel i5 / Ryzen 5', recRam: '8 GB – 16 GB RAM', recGpu: 'GTX 1050 Ti / RTX 2060+' },
+        games: ['MSI App Player 5.22+', 'BlueStacks China 5.22+', 'Free Fire VN', 'Google Play Games PC', 'Liên Quân Mobile'],
+        url: 'https://shilukayt.github.io/'
+      },
+      {
+        id: 'bluestacks',
+        name: 'BlueStacks 5',
+        group: 2,
+        tag: 'Toàn diện nhất • 240 FPS',
+        tagColor: 'background:rgba(59,130,246,0.16);color:#60a5fa;border:1px solid rgba(59,130,246,0.3);',
+        icon: emulatorLogos.bluestacks,
+        developer: 'now.gg, Inc.',
+        version: 'v5.22.297.1001 Nougat/Pie/A11',
+        fileSize: '615 MB',
+        fileName: 'BlueStacksInstaller_5.22.297.1001_native.exe',
+        directReleaseUrl: 'https://ak-build.bluestacks.com/public/app-player/windows/nxt/5.22.297.1001/05946aca1a839f2a565212e9f8ae1fd3/BlueStacksMicroInstaller_5.22.297.1001_native.exe?filename=BlueStacksInstaller_5.22.297.1001_native_bf77e8ee160fd07c3f26cd29f315623f_MzsxNQ==.exe',
+        androidVer: 'Android 7 / 9 / 11',
+        ramUsage: 'Trung bình (~1.4 GB)',
+        maxFps: '240 FPS',
+        ads: 'Có (Tắt được)',
+        hyperV: 'Tương thích tốt',
+        osSupport: 'Windows 7 / 8 / 10 / 11',
+        desc: 'Trình giả lập phổ biến nhất thế giới với khả năng tương thích hơn 2 triệu tựa game, hỗ trợ khóa tâm chuột Smart Controls chuẩn xác cho game bắn súng.',
+        pros: ['Tương thích hầu như 99.9% game và ứng dụng Android', 'Hỗ trợ tới 240 FPS và độ phân giải 4K UHD', 'Chế độ Eco Mode giảm 80% mức ăn CPU khi treo nhiều tab'],
+        cons: ['Có banner quảng cáo nhỏ ở cạnh bên (tắt được trong Cài đặt)'],
+        specs: { minCpu: 'Intel / AMD 2 nhân', minRam: '4 GB RAM', minGpu: 'Intel HD Graphics', recCpu: 'Intel i5 / Ryzen 5', recRam: '8 GB – 16 GB RAM', recGpu: 'GTX 1050 Ti / RTX 2060+' },
+        games: ['Free Fire', 'Liên Quân Mobile', 'PUBG Mobile', 'Roblox', 'Call of Duty Mobile'],
+        url: 'https://www.bluestacks.com/vi/index.html'
+      },
+      {
+        id: 'msi',
+        name: 'MSI App Player',
+        group: 2,
+        tag: 'Gaming • Không quảng cáo',
+        tagColor: 'background:rgba(244,63,94,0.16);color:#fb7185;border:1px solid rgba(244,63,94,0.3);',
+        icon: emulatorLogos.msi,
+        developer: 'MSI & BlueStacks',
+        version: 'v5.21 MSI Gaming Build',
+        fileSize: '598 MB',
+        fileName: 'MSI-APP-Player.zip',
+        directReleaseUrl: 'https://download-2.msi.com/uti_exe/nb/MSI-APP-Player.zip',
+        androidVer: 'Android 9 / 11',
+        ramUsage: 'Trung bình (~1.35 GB)',
+        maxFps: '240 FPS',
+        ads: 'Không có',
+        hyperV: 'Tương thích tốt',
+        osSupport: 'Windows 10 / 11 (Mọi hãng PC)',
+        desc: 'Phiên bản hợp tác độc quyền giữa MSI và BlueStacks, giữ nguyên sức mạnh xử lý 240 FPS nhưng loại bỏ hoàn toàn quảng cáo rác.',
+        pros: ['Giao diện Gaming đỏ-đen cực ngầu, sạch quảng cáo 100%', 'Tối ưu hóa tần số quét màn hình 144Hz / 240Hz', 'Cài đặt được trên mọi PC/Laptop không cần dùng máy MSI'],
+        cons: ['Cập nhật phiên bản mới chậm hơn BlueStacks gốc khoảng 1–2 tuần'],
+        specs: { minCpu: 'Intel / AMD 4 nhân', minRam: '4 GB RAM', minGpu: 'DirectX 11', recCpu: 'Intel i5-11400H / Ryzen 5 5600H', recRam: '16 GB RAM', recGpu: 'GTX 1650 / RTX 3060+' },
+        games: ['Free Fire OB', 'PUBG Mobile', 'Arena Breakout', 'Mobile Legends', 'FC Mobile'],
+        url: 'https://www.msi.com/Landing/appplayer'
+      },
+      {
+        id: 'mumu',
+        name: 'MuMu Player 12',
+        group: 2,
+        tag: 'Android 12 • Vulkan 240 FPS',
+        tagColor: 'background:rgba(168,85,247,0.16);color:#c084fc;border:1px solid rgba(168,85,247,0.3);',
+        icon: emulatorLogos.mumu,
+        developer: 'NetEase Games',
+        version: 'v6.0.2 (Android 12 x64)',
+        fileSize: '684 MB',
+        fileName: 'MuMu_6.0.2_14F4BhfC.exe',
+        directReleaseUrl: 'https://a11.gdl.netease.com/MuMu_6.0.2_gw-overseas12_all_1786519314.exe?n=MuMu_6.0.2_14F4BhfC.exe&key1=76a3500352d886df2d0857c3f7b02597&key2=6b18045d',
+        androidVer: 'Android 12 (64-bit)',
+        ramUsage: 'Trung bình (~1.5 GB)',
+        maxFps: '240 FPS',
+        ads: 'Rất ít',
+        hyperV: 'Hỗ trợ cả 2',
+        osSupport: 'Windows 10 / 11 & macOS',
+        desc: 'Được phát triển bởi NetEase với nhân Android 12 thuần 64-bit và đồ họa Vulkan thế hệ mới, cực mượt cho các game nhập vai 3D nặng.',
+        pros: ['Nhân Android 12 thuần chạy mượt game mới đòi hỏi API cao', 'Đồ họa Vulkan sắc nét, khử răng cưa đẹp', 'Phản hồi bàn phím/chuột độ trễ cực thấp'],
+        cons: ['Cần card đồ họa hỗ trợ Vulkan 1.1+ để phát huy tối đa sức mạnh'],
+        specs: { minCpu: 'Intel i3 / Ryzen 3', minRam: '4 GB RAM', minGpu: 'Hỗ trợ OpenGL 4.0', recCpu: 'Intel i5 Gen 10+ / Ryzen 5', recRam: '16 GB RAM', recGpu: 'GTX 1060 / RX 580+' },
+        games: ['Wuthering Waves', 'Zenless Zone Zero', 'Genshin Impact', 'Punishing: Gray Raven', 'Identity V'],
+        url: 'https://www.mumuplayer.com/'
+      },
+      {
+        id: 'ldplayer',
+        name: 'LDPlayer 9',
+        group: 4,
+        tag: 'Nhẹ máy • Khởi động 8 giây',
+        tagColor: 'background:rgba(245,158,11,0.16);color:#fbbf24;border:1px solid rgba(245,158,11,0.3);',
+        icon: emulatorLogos.ldplayer,
+        developer: 'Xuanzhi International',
+        version: 'v9.1.24 (Android 9 Pie)',
+        fileSize: '542 MB',
+        fileName: 'LDPlayer9_vn_1003_ld.exe',
+        directReleaseUrl: 'https://setup.ldrescdn.com/download/LDPlayer9.exe?n=LDPlayer9_vn_1003_ld.exe',
+        androidVer: 'Android 9 Pie (64-bit)',
+        ramUsage: 'Nhẹ (~950 MB)',
+        maxFps: '120 FPS',
+        ads: 'Có (Ở màn hình chính)',
+        hyperV: 'Nên tắt Hyper-V',
+        osSupport: 'Windows 7 / 8 / 10 / 11',
+        desc: 'Lựa chọn hàng đầu tại Việt Nam cho máy cấu hình tầm trung và dân cày game đa tài khoản nhờ tốc độ khởi động siêu nhanh và tiêu tốn ít RAM.',
+        pros: ['Khởi động chỉ 8–12 giây, rất nhẹ CPU và RAM', 'Công cụ LDMultiplayer đồng bộ thao tác nhiều cửa sổ cực mạnh', 'Tối ưu sẵn phím tắt cho Liên Quân, Free Fire, Võ Lâm'],
+        cons: ['Hiệu năng đạt đỉnh cao nhất khi tắt Hyper-V trên Windows'],
+        specs: { minCpu: 'Intel / AMD Dual-Core', minRam: '4 GB RAM', minGpu: 'OpenGL 2.0', recCpu: 'Intel i5-8400 / Ryzen 5 3600', recRam: '8 GB RAM', recGpu: 'GTX 750 Ti / GTX 1050+' },
+        games: ['Liên Quân Mobile', 'Võ Lâm Truyền Kỳ 1 Mobile', 'Free Fire', 'Roblox', 'Cửu Âm Chân Kinh'],
+        url: 'https://vn.ldplayer.net/'
+      },
+      {
+        id: 'nox',
+        name: 'NoxPlayer',
+        group: 4,
+        tag: 'Macro Script • Hỗ trợ Tay cầm',
+        tagColor: 'background:rgba(6,182,212,0.16);color:#22d3ee;border:1px solid rgba(6,182,212,0.3);',
+        icon: emulatorLogos.nox,
+        developer: 'Bignox',
+        version: 'v7.0.6.2 (Multi-Android)',
+        fileSize: '576 MB',
+        fileName: 'nox_setup_v7.0.6.2_full_intl.exe',
+        directReleaseUrl: 'https://res06.bignox.com/full/20250317/132d3e7fc96b4471869190597a337737.exe?filename=nox_setup_v7.0.6.2_full_intl.exe',
+        androidVer: 'Android 7 / 9 / 12',
+        ramUsage: 'Nhẹ (~1.1 GB)',
+        maxFps: '120 FPS',
+        ads: 'Có',
+        hyperV: 'Nên tắt Hyper-V',
+        osSupport: 'Windows 7 / 8 / 10 / 11 & Mac',
+        desc: 'Nổi tiếng với trình ghi kịch bản Macro tự động hóa thao tác lặp lại và khả năng nhận diện tay cầm chơi game (Gamepad) cắm là chạy.',
+        pros: ['Trình ghi Macro trực quan dễ lập trình vòng lặp farm đồ', 'Hỗ trợ tay cầm Xbox / PS4 / PS5 rất tốt', 'Cho phép chuyển đổi linh hoạt giữa Android 7, 9 và 12'],
+        cons: ['Giao diện hơi nhiều biểu tượng gợi ý ứng dụng'],
+        specs: { minCpu: '2.2 GHz Dual-Core', minRam: '4 GB RAM', minGpu: 'OpenGL 2.0+', recCpu: 'Intel i5 / Ryzen 5', recRam: '8 GB RAM', recGpu: 'GTX 960 / GTX 1050+' },
+        games: ['Ragnarok Origin', 'Summoners War', 'Fate/Grand Order', 'Brawl Stars', 'FIFA Mobile'],
+        url: 'https://vn.bignox.com/'
+      },
+      {
+        id: 'memu',
+        name: 'MEmu Play',
+        group: 4,
+        tag: 'Siêu nhẹ • Tối ưu chip AMD',
+        tagColor: 'background:rgba(34,197,94,0.16);color:#4ade80;border:1px solid rgba(34,197,94,0.3);',
+        icon: emulatorLogos.memu,
+        developer: 'Microvirt',
+        version: 'v9.5.9.0 (OpenGL / DirectX)',
+        fileSize: '528 MB',
+        fileName: 'MEmu-Setup-9.5.9.0-haf5bc3936.exe',
+        directReleaseUrl: 'https://dl.memuplay.net/download/MEmu-Setup-9.5.9.0-haf5bc3936.exe',
+        androidVer: 'Android 9 (32/64-bit)',
+        ramUsage: 'Siêu nhẹ (~850 MB)',
+        maxFps: '120 FPS',
+        ads: 'Có',
+        hyperV: 'Nên tắt Hyper-V',
+        osSupport: 'Windows 7 / 8 / 10 / 11',
+        desc: 'Trình giả lập ăn ít RAM nhất phân khúc, hỗ trợ chuyển đổi linh hoạt giữa DirectX và OpenGL giúp chạy êm trên cả laptop văn phòng đời cũ.',
+        pros: ['Mức tiêu thụ RAM thấp nhất (~850MB/cửa sổ)', 'Tương thích cực tốt với vi xử lý AMD Ryzen đời cũ', 'Hỗ trợ kéo thả file APK và chia sẻ thư mục Windows nhanh'],
+        cons: ['Chưa có bản Android 12/13 chính thức'],
+        specs: { minCpu: '2 nhân x86/x86_64', minRam: '2 GB – 4 GB RAM', minGpu: 'DirectX 11 / OpenGL 2.0', recCpu: 'Intel i3 / Ryzen 3 trở lên', recRam: '8 GB RAM', recGpu: 'Intel UHD / GTX 750+' },
+        games: ['Subway Surfers', 'Clash Royale', 'Among Us', 'Plants vs Zombies 2', 'Game 2D & Idle'],
+        url: 'https://www.memuplay.com/'
+      }
+    ];
+
+    // 5. TRẠNG THÁI ỨNG DỤNG
+    let appState = {
+      avatar: null,
+      favorites: [],
+      wallpaperId: 'none',
+      wallpaper: 'none',
+      bgDim: 85,
+      bgBlur: 4
+    };
+
+    let currentComparisonFilter = 'all';
+
+    let geminiConversation = {
+      messages: [],
+      context: { ram: null, gpu: null, game: null }
+    };
+
+    function getDefaultAvatarSvg() {
+      return avatarPresets[0].svg;
+    }
+
+    function loadSavedState() {
+      try {
+        const ava = localStorage.getItem('sakurapc_guest_avatar');
+        const f = localStorage.getItem('sakurapc_favorites');
+        const wId = localStorage.getItem('sakurapc_wallpaper_id');
+        const w = localStorage.getItem('sakurapc_wallpaper');
+        const dim = localStorage.getItem('sakurapc_bg_dim');
+        const blur = localStorage.getItem('sakurapc_bg_blur');
+        if (ava) appState.avatar = ava;
+        if (f) appState.favorites = JSON.parse(f);
+        if (wId) appState.wallpaperId = wId;
+        if (w) appState.wallpaper = w;
+        if (dim !== null) appState.bgDim = Number(dim);
+        if (blur !== null) appState.bgBlur = Number(blur);
+
+        if (appState.wallpaperId && appState.wallpaperId !== 'custom' && appState.wallpaperId !== 'none') {
+          const found = wallpaperPresets.find(p => p.id === appState.wallpaperId);
+          if (found) appState.wallpaper = found.imageUrl;
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        if (appState.avatar) {
+          localStorage.setItem('sakurapc_guest_avatar', appState.avatar);
+        }
+        localStorage.setItem('sakurapc_favorites', JSON.stringify(appState.favorites));
+        localStorage.setItem('sakurapc_wallpaper_id', appState.wallpaperId || 'none');
+        localStorage.setItem('sakurapc_wallpaper', appState.wallpaper || 'none');
+        localStorage.setItem('sakurapc_bg_dim', String(appState.bgDim));
+        localStorage.setItem('sakurapc_bg_blur', String(appState.bgBlur));
+      } catch (e) {}
+    }
+
+    // 6. MÃ QR VIETQR MB BANK (6368280209 - NGUYEN DUC HUY) & ZALO QR
+    const OfflineVietQrEngine = (function () {
+      const EXP = new Array(512);
+      const LOG = new Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x;
+        LOG[x] = i;
+        x <<= 1;
+        if (x & 256) x ^= 285;
+      }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+      function gfMul(a, b) {
+        if (a === 0 || b === 0) return 0;
+        return EXP[LOG[a] + LOG[b]];
+      }
+
+      function rsGenPoly(ecCount) {
+        let poly = [1];
+        for (let i = 0; i < ecCount; i++) {
+          const next = new Array(poly.length + 1).fill(0);
+          for (let j = 0; j < poly.length; j++) {
+            next[j] ^= poly[j];
+            next[j + 1] ^= gfMul(poly[j], EXP[i]);
+          }
+          poly = next;
+        }
+        return poly;
+      }
+
+      function rsEncode(data, ecCount) {
+        const gen = rsGenPoly(ecCount);
+        const res = data.concat(new Array(ecCount).fill(0));
+        for (let i = 0; i < data.length; i++) {
+          const factor = res[i];
+          if (factor !== 0) {
+            for (let j = 0; j < gen.length; j++) {
+              res[i + j] ^= gfMul(gen[j], factor);
+            }
+          }
+        }
+        return res.slice(data.length);
+      }
+
+      function createMatrix(text) {
+        const version = 5;
+        const size = 17 + version * 4;
+        const dataCap = 108;
+        const ecCount = 26;
+
+        const bytes = [];
+        for (let i = 0; i < text.length; i++) bytes.push(text.charCodeAt(i) & 0xff);
+
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+        };
+
+        pushBits(0b0100, 4);
+        pushBits(bytes.length, 8);
+        bytes.forEach(b => pushBits(b, 8));
+        pushBits(0, Math.min(4, dataCap * 8 - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const codewords = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let b = 0;
+          for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+          codewords.push(b);
+        }
+        const pads = [0xec, 0x11];
+        let pIdx = 0;
+        while (codewords.length < dataCap) {
+          codewords.push(pads[pIdx % 2]);
+          pIdx++;
+        }
+
+        const ecBytes = rsEncode(codewords, ecCount);
+        const allBytes = codewords.concat(ecBytes);
+        const allBits = [];
+        allBytes.forEach(b => {
+          for (let i = 7; i >= 0; i--) allBits.push((b >>> i) & 1);
+        });
+
+        const mod = Array.from({ length: size }, () => new Array(size).fill(null));
+        const isFunc = Array.from({ length: size }, () => new Array(size).fill(false));
+
+        function setFunc(r, c, val) {
+          if (r >= 0 && r < size && c >= 0 && c < size) {
+            mod[r][c] = val ? 1 : 0;
+            isFunc[r][c] = true;
+          }
+        }
+
+        function drawFinder(r0, c0) {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const r = r0 + dr, c = c0 + dc;
+              if (r < 0 || r >= size || c < 0 || c >= size) continue;
+              const on = (dr >= 0 && dr <= 6 && (dc === 0 || dc === 6)) ||
+                         (dc >= 0 && dc <= 6 && (dr === 0 || dr === 6)) ||
+                         (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4);
+              setFunc(r, c, on);
+            }
+          }
+        }
+
+        drawFinder(0, 0);
+        drawFinder(0, size - 7);
+        drawFinder(size - 7, 0);
+
+        for (let dr = -2; dr <= 2; dr++) {
+          for (let dc = -2; dc <= 2; dc++) {
+            const on = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+            setFunc(30 + dr, 30 + dc, on);
+          }
+        }
+
+        for (let i = 8; i < size - 8; i++) {
+          setFunc(6, i, i % 2 === 0);
+          setFunc(i, 6, i % 2 === 0);
+        }
+
+        setFunc(size - 8, 8, true);
+        for (let i = 0; i < 9; i++) {
+          if (i !== 6) {
+            setFunc(8, i, false);
+            setFunc(i, 8, false);
+          }
+        }
+        for (let i = 0; i < 8; i++) {
+          setFunc(8, size - 1 - i, false);
+          setFunc(size - 1 - i, 8, false);
+        }
+
+        let bitIdx = 0;
+        let up = true;
+        for (let right = size - 1; right >= 1; right -= 2) {
+          if (right === 6) right = 5;
+          for (let step = 0; step < size; step++) {
+            const r = up ? size - 1 - step : step;
+            for (let dx = 0; dx < 2; dx++) {
+              const c = right - dx;
+              if (!isFunc[r][c]) {
+                let bit = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
+                if ((r + c) % 2 === 0) bit ^= 1;
+                mod[r][c] = bit;
+              }
+            }
+          }
+          up = !up;
+        }
+
+        const fmt = 0x77c4;
+        for (let i = 0; i < 6; i++) setFunc(8, i, (fmt >>> (14 - i)) & 1);
+        setFunc(8, 7, (fmt >>> 8) & 1);
+        setFunc(8, 8, (fmt >>> 7) & 1);
+        setFunc(7, 8, (fmt >>> 6) & 1);
+        for (let i = 0; i < 6; i++) setFunc(5 - i, 8, (fmt >>> i) & 1);
+
+        for (let i = 0; i < 8; i++) setFunc(8, size - 1 - i, (fmt >>> i) & 1);
+        for (let i = 0; i < 7; i++) setFunc(size - 7 + i, 8, (fmt >>> (14 - i)) & 1);
+
+        return mod;
+      }
+
+      return { createMatrix };
+    })();
+
+    function computeCrc16Ccitt(payload) {
+      let crc = 0xffff;
+      for (let i = 0; i < payload.length; i++) {
+        crc ^= (payload.charCodeAt(i) & 0xff) << 8;
+        for (let j = 0; j < 8; j++) {
+          crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+          crc &= 0xffff;
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function buildVietQrPayload() {
+      const rawWithoutCrc = '00020101021138540010A0000072701240006970422011063682802090208QRIBFTTA53037045802VN6304';
+      return rawWithoutCrc + computeCrc16Ccitt(rawWithoutCrc);
+    }
+
+    function buildOfflineQrSvgString() {
+      const payload = buildVietQrPayload();
+      const matrix = OfflineVietQrEngine.createMatrix(payload);
+      const size = matrix.length;
+      let rects = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (matrix[r][c] === 1) {
+            rects += `<rect x="${c}" y="${r}" width="1.02" height="1.02" fill="#7b1fa2"/>`;
+          }
+        }
+      }
+      return `<svg viewBox="-2 -2 ${size + 4} ${size + 4}" width="216" height="216" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect x="-2" y="-2" width="${size + 4}" height="${size + 4}" fill="#ffffff"/>${rects}</svg>`;
+    }
+
+    function fallbackToOfflineQr(imgEl) {
+      const parent = imgEl && imgEl.parentElement;
+      if (parent) {
+        parent.innerHTML = buildOfflineQrSvgString();
+      }
+    }
+
+    function renderLockedQrCodes() {
+      const officialVietQrOnlyUrl = 'https://img.vietqr.io/image/MB-6368280209-qr_only.png';
+      const imgHtml = `<img src="${officialVietQrOnlyUrl}" alt="VietQR MB Bank 6368280209" loading="eager" onerror="fallbackToOfflineQr(this)" />`;
+
+      const mainBox = document.getElementById('qr-render-main');
+      const modalBox = document.getElementById('qr-render-modal');
+      if (mainBox) mainBox.innerHTML = imgHtml;
+      if (modalBox) modalBox.innerHTML = imgHtml;
+    }
+
+    function buildZaloQrSvgString() {
+      const zaloUrl = 'https://zalo.me/0792553650';
+      const matrix = OfflineVietQrEngine.createMatrix(zaloUrl);
+      const size = matrix.length;
+      const center = size / 2;
+      const logoClearRadius = 4.6;
+      let rects = '';
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const dx = c + 0.5 - center;
+          const dy = r + 0.5 - center;
+          if (Math.hypot(dx, dy) < logoClearRadius) continue;
+          if (matrix[r][c] === 1) {
+            rects += `<rect x="${c}" y="${r}" width="1.02" height="1.02" rx="0.22" fill="#111827"/>`;
+          }
+        }
+      }
+
+      return `
+        <svg viewBox="-2 -2 ${size + 4} ${size + 4}" width="200" height="200" xmlns="http://www.w3.org/2000/svg">
+          <rect x="-2" y="-2" width="${size + 4}" height="${size + 4}" fill="#ffffff"/>
+          ${rects}
+          <circle cx="${center}" cy="${center}" r="4.3" fill="#0068ff" stroke="#ffffff" stroke-width="0.7"/>
+          <text x="${center}" y="${center + 1.05}" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-weight="800" font-size="3.1">Zalo</text>
+        </svg>
+      `;
+    }
+
+    function renderLockedZaloQrCode() {
+      const zaloBox = document.getElementById('zalo-qr-render-main');
+      if (zaloBox) {
+        zaloBox.innerHTML = buildZaloQrSvgString();
+      }
+    }
+
+    function copyQuickText(textVal, labelName) {
+      const temp = document.createElement('input');
+      temp.value = textVal;
+      document.body.appendChild(temp);
+      temp.select();
+      temp.setSelectionRange(0, 9999);
+      try {
+        document.execCommand('copy');
+      } catch (e) {}
+      document.body.removeChild(temp);
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(textVal).catch(() => {});
+      }
+      showToast(`Đã sao chép ${labelName}: ${textVal}!`, 'success');
+    }
+
+    function copyBankAccount(btnEl = null) {
+      const stk = '6368280209';
+      let copied = false;
+      const temp = document.createElement('input');
+      temp.value = stk;
+      document.body.appendChild(temp);
+      temp.select();
+      temp.setSelectionRange(0, 9999);
+      try {
+        copied = document.execCommand('copy');
+      } catch (e) {
+        copied = false;
+      }
+      document.body.removeChild(temp);
+
+      if (!copied && navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(stk).catch(() => {});
+      }
+
+      showToast('Đã sao chép STK MB Bank: 6368280209 (NGUYEN DUC HUY)!', 'success');
+
+      if (btnEl) {
+        const originalHtml = btnEl.innerHTML;
+        btnEl.classList.add('is-copied');
+        btnEl.innerHTML = '<span>✓</span><span>Đã sao chép STK!</span>';
+        setTimeout(() => {
+          btnEl.classList.remove('is-copied');
+          btnEl.innerHTML = originalHtml;
+        }, 2000);
+      }
+    }
+
+    function copyHyperVCommand() {
+      copyQuickText('bcdedit /set hypervisorlaunchtype off', 'lệnh tắt Hyper-V');
+    }
+
+    // 7. STUDIO CÁ NHÂN HÓA GIAO DIỆN & AVATAR
+    function renderAvatarContent(avatarVal) {
+      if (!avatarVal) return getDefaultAvatarSvg();
+      if (avatarVal.trim().startsWith('<svg')) return avatarVal;
+      if (avatarVal.startsWith('data:image/') || avatarVal.startsWith('http://') || avatarVal.startsWith('https://')) {
+        return `<img src="${avatarVal.replace(/"/g, '&quot;')}" alt="Avatar" onerror="this.parentElement.innerHTML=getDefaultAvatarSvg()" />`;
+      }
+      return `<span style="font-size:24px;">${avatarVal}</span>`;
+    }
+
+    function updateHeaderAvatar() {
+      const hAva = document.getElementById('header-avatar-box');
+      if (hAva) {
+        hAva.innerHTML = renderAvatarContent(appState.avatar || getDefaultAvatarSvg());
+      }
+    }
+
+    function openCustomizeStudio() {
+      renderCustomizeStudioControls();
+      openModal('customize-modal');
+    }
+
+    function renderCustomizeStudioControls() {
+      const currentAvatar = appState.avatar || getDefaultAvatarSvg();
+      const previewEl = document.getElementById('studio-avatar-preview');
+      if (previewEl) previewEl.innerHTML = renderAvatarContent(currentAvatar);
+
+      const strip = document.getElementById('avatar-presets-strip');
+      if (strip) {
+        strip.innerHTML = avatarPresets.map(p => `
+          <button type="button" onclick="selectPresetAvatar('${p.id}')" class="avatar-preset-btn ${currentAvatar === p.svg ? 'selected' : ''}" title="Chọn mẫu avatar">
+            ${p.svg}
+          </button>
+        `).join('');
+      }
+
+      const wpGrid = document.getElementById('wallpaper-presets-grid');
+      if (wpGrid) {
+        wpGrid.innerHTML = wallpaperPresets.map(wp => {
+          const isSelected = appState.wallpaperId === wp.id;
+          const thumbStyle = wp.imageUrl && wp.imageUrl !== 'none'
+            ? `background-image:url("${wp.imageUrl}");background-color:#1e1f20;`
+            : `background:${wp.bgCss};`;
+          return `
+            <button type="button" onclick="selectWallpaperPreset('${wp.id}')" class="wp-card ${isSelected ? 'selected' : ''}" style='${thumbStyle}'>
+              <span class="wp-card-title">${wp.title}</span>
+              ${wp.subtitle ? `<span class="wp-card-sub">${wp.subtitle}</span>` : ''}
+            </button>
+          `;
+        }).join('');
+      }
+
+      const dimSlider = document.getElementById('slider-bg-dim');
+      const blurSlider = document.getElementById('slider-bg-blur');
+      const dimLbl = document.getElementById('dim-value-label');
+      const blurLbl = document.getElementById('blur-value-label');
+      if (dimSlider) dimSlider.value = appState.bgDim;
+      if (blurSlider) blurSlider.value = appState.bgBlur;
+      if (dimLbl) dimLbl.textContent = `${appState.bgDim}%`;
+      if (blurLbl) blurLbl.textContent = `${appState.bgBlur}px`;
+    }
+
+    function applyNewAvatar(avatarData) {
+      appState.avatar = avatarData;
+      saveState();
+      updateHeaderAvatar();
+      const previewEl = document.getElementById('studio-avatar-preview');
+      if (previewEl) previewEl.innerHTML = renderAvatarContent(avatarData);
+      renderCustomizeStudioControls();
+      showToast('Đã cập nhật Hình đại diện (Avatar)!', 'success');
+    }
+
+    function selectPresetAvatar(presetId) {
+      const found = avatarPresets.find(p => p.id === presetId);
+      if (found) applyNewAvatar(found.svg);
+    }
+
+    function applyAvatarUrl() {
+      const urlInput = document.getElementById('avatar-url-input');
+      if (!urlInput) return;
+      const val = (urlInput.value || '').trim();
+      if (!val || (!val.startsWith('http://') && !val.startsWith('https://') && !val.startsWith('data:image/'))) {
+        showToast('Vui lòng dán đường dẫn (URL) hình ảnh hợp lệ (https://...)!');
+        return;
+      }
+      applyNewAvatar(val);
+      urlInput.value = '';
+    }
+
+    function compressImageFile(file, maxSize, quality, callback) {
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSize || h > maxSize) {
+            if (w > h) {
+              h = Math.round((h * maxSize) / w);
+              w = maxSize;
+            } else {
+              w = Math.round((w * maxSize) / h);
+              h = maxSize;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          if (ctx) ctx.drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleAvatarFileUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      compressImageFile(file, 256, 0.86, (compressedDataUrl) => {
+        applyNewAvatar(compressedDataUrl);
+      });
+      e.target.value = '';
+    }
+
+    function selectWallpaperPreset(wpId) {
+      const found = wallpaperPresets.find(w => w.id === wpId);
+      if (!found) return;
+      appState.wallpaperId = found.id;
+      appState.wallpaper = found.imageUrl;
+      if (wpId !== 'none' && appState.bgDim > 70) {
+        appState.bgDim = 55;
+      }
+      applyWallpaperFromState();
+      saveState();
+      renderCustomizeStudioControls();
+      showToast(`Đã đổi hình nền sang: ${found.title}!`, 'success');
+    }
+
+    function handleWallpaperFileUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      compressImageFile(file, 1600, 0.82, (compressedDataUrl) => {
+        appState.wallpaperId = 'custom';
+        appState.wallpaper = compressedDataUrl;
+        if (appState.bgDim > 70) appState.bgDim = 55;
+        applyWallpaperFromState();
+        saveState();
+        renderCustomizeStudioControls();
+        showToast('Đã tải và áp dụng hình nền từ máy!', 'success');
+      });
+      e.target.value = '';
+    }
+
+    function updateWallpaperEffects() {
+      const dimEl = document.getElementById('slider-bg-dim');
+      const blurEl = document.getElementById('slider-bg-blur');
+      const dimLbl = document.getElementById('dim-value-label');
+      const blurLbl = document.getElementById('blur-value-label');
+      if (!dimEl || !blurEl) return;
+
+      const dimVal = Number(dimEl.value);
+      const blurVal = Number(blurEl.value);
+      appState.bgDim = dimVal;
+      appState.bgBlur = blurVal;
+      if (dimLbl) dimLbl.textContent = `${dimVal}%`;
+      if (blurLbl) blurLbl.textContent = `${blurVal}px`;
+      applyWallpaperFromState();
+      saveState();
+    }
+
+    function applyWallpaperFromState() {
+      const bgImg = document.getElementById('custom-bg-image');
+      const bgOverlay = document.getElementById('custom-bg-overlay');
+      if (bgOverlay) {
+        bgOverlay.style.opacity = String(appState.bgDim / 100);
+      }
+      if (bgImg) {
+        bgImg.style.filter = `blur(${appState.bgBlur}px)`;
+        if (appState.wallpaper && appState.wallpaper !== 'none') {
+          bgImg.style.backgroundImage = `url('${appState.wallpaper}')`;
+          bgImg.style.opacity = '1';
+        } else {
+          bgImg.style.backgroundImage = 'none';
+          bgImg.style.opacity = '0';
+        }
+      }
+    }
+
+    // 8. TRỢ LÝ SAKURA AI TRÒ CHUYỆN TỰ NHIÊN, ĐỜI THƯỜNG & KHÔNG RẬP KHUÔN
+    const aiReplyHistorySet = new Set();
+
+    function pickUniqueVariant(variants) {
+      const unused = variants.filter(v => !aiReplyHistorySet.has(v));
+      const pool = unused.length > 0 ? unused : variants;
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      aiReplyHistorySet.add(chosen);
+      return chosen;
+    }
+
+    function isEmulatorRelatedQuery(query) {
+      const q = query.toLowerCase().trim();
+      const emulatorKeywords = [
+        'giả lập', 'gia lap', 'emulator', 'android trên pc', 'chơi game mobile trên pc',
+        'hieu gl', 'hiếu gl', 'đoàn văn hiếu', 'doan van hieu', '26.12',
+        'bluestacks', 'ldplayer', 'ld player', 'mumu', 'msi app', 'noxplayer', 'nox player', 'memu', 'google play games',
+        'vulkan', 'directx', 'hyper-v', 'vt-x', 'amd-v', 'đa nhiệm', 'multi-instance', 'treo acc', 'treo game',
+        'free fire', 'liên quân', 'lien quan', 'pubg mobile', 'genshin', 'wuthering', 'roblox', 'clash of clans', 'zenless', 'võ lâm'
+      ];
+      return emulatorKeywords.some(kw => q.includes(kw));
+    }
+
+    function shouldShowEmulatorCards(query) {
+      const q = query.toLowerCase().trim();
+      if (!isEmulatorRelatedQuery(q)) return false;
+      const pureTechOnly = (q.includes('hyper-v') || q.includes('vt-x') || q.includes('bios')) && !q.includes('tải') && !q.includes('nên dùng') && !q.includes('gợi ý');
+      return !pureTechOnly;
+    }
+
+    function detectRecommendedEmulators(query, replyText) {
+      if (!shouldShowEmulatorCards(query)) return [];
+      const t = `${query} ${replyText}`.toLowerCase();
+      const found = [];
+      if (t.includes('hieu gl') || t.includes('hiếu gl') || t.includes('26.12') || t.includes('đoàn văn hiếu')) found.push('hieugllite');
+      if (t.includes('google play')) found.push('gpg');
+      if (t.includes('mumu')) found.push('mumu');
+      if (t.includes('msi')) found.push('msi');
+      if (t.includes('ldplayer') || t.includes('ld player')) found.push('ldplayer');
+      if (t.includes('bluestacks')) found.push('bluestacks');
+      if (t.includes('nox')) found.push('nox');
+      if (t.includes('memu')) found.push('memu');
+
+      const unique = [...new Set(found)];
+      if (unique.length >= 2) return unique.slice(0, 2);
+      if (unique.length === 1) {
+        const second = unique[0] === 'hieugllite' ? 'msi' : (unique[0] === 'bluestacks' ? 'ldplayer' : 'bluestacks');
+        return [unique[0], second];
+      }
+      return ['hieugllite', 'bluestacks'];
+    }
+
+    function extractHardwareContext(text) {
+      const t = text.toLowerCase();
+      const ramMatch = t.match(/(\d+)\s*gb/);
+      if (ramMatch) geminiConversation.context.ram = `${ramMatch[1]}GB RAM`;
+      if (t.includes('onboard') || t.includes('không card')) geminiConversation.context.gpu = 'Card Onboard';
+      else if (t.includes('rtx') || t.includes('gtx') || t.includes('card rời')) geminiConversation.context.gpu = 'Card đồ họa rời';
+
+      const games = ['Free Fire', 'Liên Quân', 'PUBG', 'Genshin Impact', 'Wuthering Waves', 'Roblox', 'Clash of Clans'];
+      for (const g of games) {
+        if (t.includes(g.toLowerCase())) {
+          geminiConversation.context.game = g;
+          break;
+        }
+      }
+
+      const pill = document.getElementById('ai-memory-pill');
+      const parts = [geminiConversation.context.ram, geminiConversation.context.gpu, geminiConversation.context.game].filter(Boolean);
+      if (pill && parts.length > 0 && isEmulatorRelatedQuery(text)) {
+        pill.textContent = `Đã nhớ: ${parts.join(' • ')}`;
+        pill.classList.remove('hidden');
+      }
+    }
+
+    function tryEvaluateMathExpression(query) {
+      const cleaned = query.toLowerCase()
+        .replace(/tính|bằng bao nhiêu|là mấy|kết quả của|giúp mình|cho mình|\?|=|x/g, (m) => (m === 'x' ? '*' : ''))
+        .replace(/:/g, '/')
+        .trim();
+      if (!/^[0-9+\-*/().\s]+$/.test(cleaned) || !/[+\-*/]/.test(cleaned)) return null;
+      try {
+        const result = Function('"use strict"; return (' + cleaned + ')')();
+        if (typeof result === 'number' && Number.isFinite(result)) {
+          const formatted = Number.isInteger(result) ? result : Number(result.toFixed(6));
+          return `Tính nhanh ra ngay: **${cleaned} = ${formatted}** nha!`;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function generateNaturalReply(query) {
+      const raw = query.trim();
+      const q = raw.toLowerCase();
+      const ctx = geminiConversation.context;
+
+      if (/^(hello|hi|hey|xin chào|chào|chào bạn|chào ad|chào shop|alo|hế lô|yo|hi bạn)[!.,?\s]*$/i.test(q)) {
+        return pickUniqueVariant([
+          `Hé lô bạn! Hôm nay của bạn thế nào, có chuyện gì vui muốn kể hay cần mình giúp gì không?`,
+          `Chào bạn nha! Mình đang rảnh đây, bạn muốn tán gẫu, hỏi bài hay tìm hiểu chủ đề gì cứ nói tự nhiên nhé.`,
+          `Xin chào bạn! Rất vui được nói chuyện với bạn, nay bạn đang quan tâm đến điều gì nè?`
+        ]);
+      }
+
+      if (q.includes('khỏe không') || q.includes('ổn không') || q.includes('đang làm gì') || q.includes('làm gì đó')) {
+        return pickUniqueVariant([
+          `Mình lúc nào cũng khỏe re và sẵn sàng trò chuyện cùng bạn! Còn bạn thì sao, nay học tập hay làm việc có suôn sẻ không?`,
+          `Mình đang ngồi ngắm hoa anh đào rơi trên màn hình và chờ bạn nhắn tin nè! Bạn nay ăn uống nghỉ ngơi đầy đủ chưa đó?`
+        ]);
+      }
+
+      if (/^(cảm ơn|cam on|thank|thanks|ok|oke|okay|tuyệt|hay quá|giỏi quá|đỉnh|ngon|chuẩn)[!.,?\s]*$/i.test(q)) {
+        return pickUniqueVariant([
+          `Không có gì đâu bạn, giúp được bạn là mình vui rồi! Cần gì tiếp cứ gọi mình nha.`,
+          `Oke luôn bạn! Nếu nảy ra ý tưởng hay thắc mắc gì mới thì cứ nhắn tiếp nhé.`
+        ]);
+      }
+
+      if (q.includes('bạn là ai') || q.includes('tên gì') || q.includes('ai tạo ra bạn') || q.includes('ai làm ra')) {
+        return `Mình là trợ lý AI của **Sakura Hana**, do **Nguyễn Đức Huy (Sakura)** xây dựng. Bạn cứ coi mình như một người bạn đồng hành: lúc cần tìm phần mềm chuẩn thì mình hỗ trợ kỹ thuật, còn lúc rảnh thì tụi mình tán gẫu mọi chuyện trên đời đều được!`;
+      }
+
+      if (q.includes('mấy giờ') || q.includes('ngày bao nhiêu') || q.includes('hôm nay thứ mấy') || q.includes('ngày mấy')) {
+        const now = new Date();
+        const dayNames = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Sảy'];
+        const timeStr = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+        const dateStr = `${dayNames[now.getDay()]}, ngày ${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}`;
+        return `Đồng hồ trên máy bạn đang chỉ **${timeStr}** — ${dateStr} nhé!`;
+      }
+
+      const mathAns = tryEvaluateMathExpression(raw);
+      if (mathAns) return mathAns;
+
+      if (q.includes('buồn') || q.includes('chán') || q.includes('mệt') || q.includes('stress') || q.includes('áp lực') || q.includes('nản')) {
+        return pickUniqueVariant([
+          `Nghe giọng là biết bạn đang hơi đuối rồi. Đừng tự ép mình quá nha—thử tạm gác màn hình 5 phút, uống ngụm nước mát hoặc nghe một bản nhạc nhẹ xem sao. Nếu muốn trút bầu tâm sự thì cứ kể mình nghe nè!`,
+          `Ai cũng có những ngày hơi chùng xuống như vậy mà. Bạn đang gặp chuyện gì khiến mình bận tâm thế? Chia sẻ ra một chút có khi sẽ thấy nhẹ nhõm hơn đó.`
+        ]);
+      }
+
+      if (q.includes('kể chuyện') || q.includes('truyện cười') || q.includes('đùa') || q.includes('vui')) {
+        return pickUniqueVariant([
+          `Nghe thử câu này nhé:\n• Khách hàng: "Anh ơi máy tính em bị treo!"\n• IT: "Thế anh thử hạ nó xuống đặt lên bàn xem có chạy lại không ạ?" 😄`,
+          `Có một sự thật thú vị: 90% thời gian của lập trình viên là ngồi tìm xem tại sao code không chạy, và 10% còn lại là hoang mang tự hỏi tại sao tự nhiên nó lại chạy! 😆`
+        ]);
+      }
+
+      if (q.includes('ăn gì') || q.includes('đói') || q.includes('món ngon') || q.includes('trà sữa') || q.includes('cà phê')) {
+        return pickUniqueVariant([
+          `Nhắc tới đồ ăn là thấy hấp dẫn liền! Nếu đang phân vân thì làm một phần cơm tấm sườn bì chả, bún bò Huế nóng hổi hoặc một ly trà đào cam sả mát lạnh là tỉnh táo cả ngày luôn đó!`,
+          `Nếu ngồi máy tính lâu thì một ly cà phê sữa đá hoặc trà sữa trân châu đường đen là chân ái rồi. Hôm nay bạn định thưởng cho mình món gì chưa?`
+        ]);
+      }
+
+      if (q.includes('thời tiết') || q.includes('mưa') || q.includes('nắng') || q.includes('lạnh')) {
+        return `Trời mà mát mẻ hoặc lất phất mưa thì ngồi trong phòng bật đèn chill, nghe nhạc lofi rồi làm việc riêng là đúng bài luôn! Chỗ bạn hôm nay trời nắng đẹp hay đang mưa thế?`;
+      }
+
+      if (q.includes('html') || q.includes('css') || q.includes('javascript') || q.includes('code') || q.includes('lập trình') || q.includes('python') || q.includes('c++')) {
+        return `Mình rất thích chủ đề lập trình luôn! Bạn đang vướng ở đoạn logic nào, lỗi giao diện hay cần viết thuật toán gì? Cứ ném đoạn code hoặc đề bài vào đây, tụi mình cùng gỡ từng dòng một cho gọn.`;
+      }
+
+      if (q.includes('nộp bài') || q.includes('thuyết trình') || q.includes('đồ án') || q.includes('bài tập') || q.includes('thi cử')) {
+        return `Chúc bạn giữ vững phong độ và đạt điểm thật cao nhé! Nếu cần mình rà lại dàn ý, giải thích khái niệm khó hoặc tóm tắt nội dung ngắn gọn để thuyết trình thì cứ gửi qua đây liền nha.`;
+      }
+
+      if (q.includes('windows') || q.includes('win 10') || q.includes('win 11') || q.includes('lag máy') || q.includes('dọn rác') || q.includes('chậm')) {
+        return `Để chiếc PC Windows của bạn phản hồi nhanh và thoáng máy hơn hằng ngày:\n• Mở **Task Manager → Startup** và tắt bớt các app tự chạy ngầm lúc khởi động.\n• Nhấn **Win + R**, gõ \`%temp%\` để dọn sạch file rác tạm thời.\n• Giữ ổ C (SSD) trống ít nhất **15–20%** dung lượng để Windows không bị nghẽn bộ nhớ đệm.`;
+      }
+
+      if (isEmulatorRelatedQuery(raw)) {
+        if (q.includes('hieu gl') || q.includes('hiếu gl') || q.includes('26.12') || q.includes('đoàn văn hiếu')) {
+          return '**Hieu GL Lite 26.12.0 Updated (Official)** là dự án tâm huyết từ **Đoàn Văn Hiếu** — đóng vai trò "trạm dừng chân" chính thức để cài đặt các bản giả lập tinh gọn thuộc "họ" BlueStacks như **MSI App Player**, **BlueStacks China**... (áp dụng từ bản **5.22 trở đi**).\n• Sắp tới app còn cập nhật thêm tính năng **tùy chỉnh cấu hình giả lập chuyên sâu** và **cài đặt trực tiếp các ứng dụng Android yêu thích**.\n• Bạn bấm **Tải HieuGLLiteAppsSetup.exe** ngay thẻ bên dưới để tải bộ cài chính thức từ GitHub Release về máy nhé!';
+        }
+        if (q.includes('chính chủ') || q.includes('google') || q.includes('quảng cáo') || q.includes('sạch')) {
+          return 'Nếu bạn thích sự gọn gàng, sạch sẽ không quảng cáo và an toàn tài khoản tuyệt đối:\n• **Google Play Games (PC):** Hàng chính chủ từ Google, không quảng cáo, đồng bộ dữ liệu thẳng với điện thoại.\n• **MSI App Player:** Giữ nguyên hiệu năng 240 FPS của BlueStacks nhưng cắt bỏ hoàn toàn banner quảng cáo.';
+        }
+        if (q.includes('wuthering') || q.includes('genshin') || q.includes('vulkan') || q.includes('240')) {
+          return `Với các tựa game thế giới mở 3D nặng${ctx.game ? ` như **${ctx.game}**` : ''}, **MuMu Player 12** là ứng cử viên sáng giá nhất nhờ nhân **Android 12 thuần 64-bit** và bộ dựng hình **Vulkan**, kéo khung hình **120–240 FPS** rất mượt.`;
+        }
+        if (q.includes('4gb') || q.includes('yếu') || q.includes('nhẹ') || q.includes('treo') || q.includes('multi')) {
+          return `Với cấu hình ${ctx.ram || '4GB–8GB RAM'} hoặc cần treo nhiều cửa sổ cày tài nguyên:\n• **LDPlayer 9:** Mở lên chỉ mất vài giây, có công cụ **LDMultiplayer** đồng bộ thao tác nhiều tab cực tiện.\n• **MEmu Play:** Ăn ít RAM nhất (~850MB/tab), chạy êm trên cả laptop văn phòng lẫn chip AMD đời cũ.`;
+        }
+        if (q.includes('free fire') || q.includes('liên quân') || q.includes('pubg') || q.includes('120')) {
+          return `Để bắn **${ctx.game || 'Free Fire / Liên Quân'}** mượt ở **120–240 FPS**${ctx.ram ? ` trên máy **${ctx.ram}**` : ''}:\n• **BlueStacks 5** hoặc **MSI App Player** (hoặc cài qua trạm **Hieu GL Lite 26.12.0** cho các bản 5.22+) có sẵn **Smart Controls** khóa/mở tâm chuột cực nhạy.\n• Nếu thích gọn nhẹ khởi động nhanh hơn thì **LDPlayer 9** cũng chiến rất tốt.`;
+        }
+        return `${ctx.ram ? `Với máy **${ctx.ram}**, ` : ''}bạn có thể thử **Hieu GL Lite 26.12.0** (cài nhanh các bản họ BlueStacks/MSI 5.22+) hoặc **BlueStacks 5 / LDPlayer 9**. Bạn bấm **Tải trực tiếp** ngay bên dưới để tải bộ cài thẳng về máy nhé!`;
+      }
+
+      const shortSnippet = raw.length > 70 ? raw.slice(0, 70) + '...' : raw;
+      return pickUniqueVariant([
+        `Nghe thú vị đó! Về chuyện *"${shortSnippet}"*, theo bạn thì điều gì làm bạn chú ý nhất? Kể thêm một chút để tụi mình bàn sâu hơn nhé.`,
+        `Ý kiến hay nha! Mình đang lắng nghe đây—bạn muốn mình phân tích kỹ hơn về *"${shortSnippet}"* hay chỉ đang chia sẻ cảm nghĩ thôi?`,
+        `Chuẩn luôn! Chủ đề *"${shortSnippet}"* này cũng nhiều góc nhìn lắm. Nếu bạn đang cần tìm giải pháp hoặc gợi ý cụ thể thì cứ nói rõ hơn với mình nha.`
+      ]);
+    }
+
+    function formatMarkdownLite(text) {
+      return text
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/`(.*?)`/g, '<code style="padding:1px 6px;border-radius:6px;background:rgba(244,114,182,0.14);color:#f472b6;font-family:var(--font-mono);font-size:12px;">$1</code>')
+        .split('\n')
+        .filter(line => line.trim() !== '')
+        .map(line => `<p>${line}</p>`)
+        .join('');
+    }
+
+    function triggerQuickPrompt(text) {
+      const inp = document.getElementById('gemini-prompt-input');
+      if (inp) inp.value = text;
+      askGeminiAI(text);
+    }
+
+    function handlePromptSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('gemini-prompt-input');
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      askGeminiAI(text);
+    }
+
+    async function askGeminiAI(userQuery) {
+      const box = document.getElementById('ai-response-box');
+      const historyEl = document.getElementById('ai-chat-history');
+      if (!box || !historyEl) return;
+
+      box.classList.remove('hidden');
+      extractHardwareContext(userQuery);
+
+      geminiConversation.messages.push({ role: 'user', text: userQuery });
+      historyEl.insertAdjacentHTML('beforeend', `
+        <div class="chat-user-row">
+          <div class="chat-user-bubble">${formatMarkdownLite(userQuery)}</div>
+        </div>
+      `);
+      historyEl.scrollTop = historyEl.scrollHeight;
+
+      let replyText = '';
+      try {
+        const devRaw = localStorage.getItem('sakura_dev_config');
+        const devCfg = devRaw ? JSON.parse(devRaw) : null;
+        if (devCfg && devCfg.geminiApiKey && devCfg.geminiApiKey.trim().length > 10) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(devCfg.geminiApiKey.trim())}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: geminiConversation.messages.slice(-6).map(m => ({
+                role: m.role === 'user' ? 'user' : 'model',
+                parts: [{ text: m.text }]
+              }))
+            })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            replyText = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] ? data.candidates[0].content.parts[0].text : '';
+          }
+        }
+      } catch (e) {}
+
+      if (!replyText) {
+        await new Promise(r => setTimeout(r, 180));
+        replyText = generateNaturalReply(userQuery);
+      }
+
+      geminiConversation.messages.push({ role: 'model', text: replyText });
+
+      const recIds = shouldShowEmulatorCards(userQuery)
+        ? detectRecommendedEmulators(userQuery, replyText)
+        : [];
+
+      let cardsHtml = '';
+      if (recIds.length > 0) {
+        const inner = recIds.map(id => {
+          const emu = emulatorsData.find(e => e.id === id);
+          if (!emu) return '';
+          const dlActionHtml = emu.directReleaseUrl
+            ? `<a href="${emu.directReleaseUrl}" download="${emu.fileName}" onclick="showToast('Đang tải ${emu.fileName}...', 'success')" style="padding:5px 11px;border-radius:99px;background:#059669;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;">⬇ Tải ${emu.name}</a>`
+            : `<button type="button" onclick="initiateDirectDownload('${emu.id}')" style="padding:5px 11px;border-radius:99px;background:#059669;color:#fff;font-size:11px;font-weight:700;">⬇ Tải ${emu.name}</button>`;
+          return `
+            <div class="ai-rec-item">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                <div style="width:30px;height:30px;flex-shrink:0;">${emu.icon}</div>
+                <div style="min-width:0;">
+                  <div style="font-size:12px;font-weight:800;color:var(--text-heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${emu.name}</div>
+                  <div style="font-size:10px;color:var(--text-muted);">${emu.androidVer} • ${emu.maxFps}</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+                <button type="button" onclick="openDetailModal('${emu.id}')" style="padding:5px 9px;border-radius:99px;background:var(--bg-card);border:1px solid var(--border-subtle);font-size:11px;font-weight:600;">Chi tiết</button>
+                ${dlActionHtml}
+              </div>
+            </div>
+          `;
+        }).join('');
+        cardsHtml = `<div class="ai-rec-cards">${inner}</div>`;
+      }
+
+      historyEl.insertAdjacentHTML('beforeend', `
+        <div class="chat-ai-row">
+          <div class="chat-ai-avatar">✦</div>
+          <div class="chat-ai-body">
+            <div>${formatMarkdownLite(replyText)}</div>
+            ${cardsHtml}
+          </div>
+        </div>
+      `);
+      historyEl.scrollTop = historyEl.scrollHeight;
+    }
+
+    function resetPromptExperience() {
+      geminiConversation = { messages: [], context: { ram: null, gpu: null, game: null } };
+      aiReplyHistorySet.clear();
+      const hist = document.getElementById('ai-chat-history');
+      const mem = document.getElementById('ai-memory-pill');
+      const box = document.getElementById('ai-response-box');
+      const inp = document.getElementById('gemini-prompt-input');
+      if (hist) hist.innerHTML = '';
+      if (mem) mem.classList.add('hidden');
+      if (box) box.classList.add('hidden');
+      if (inp) {
+        inp.value = '';
+        inp.focus();
+      }
+    }
+
+    // 9. RENDER CÁC MẢNG & BẢNG SO SÁNH (TẢI TRỰC TIẾP MỞ SẴN 100%)
+    function renderSectionCards() {
+      const g1 = document.getElementById('grid-mang-1');
+      const g2 = document.getElementById('grid-mang-2');
+      const g3 = document.getElementById('grid-mang-3');
+      const g4 = document.getElementById('grid-mang-4');
+      if (g1) g1.innerHTML = emulatorsData.filter(e => e.group === 1).map(e => createFeaturedCardHTML(e)).join('');
+      if (g2) g2.innerHTML = emulatorsData.filter(e => e.group === 2).map(e => createStandardCardHTML(e)).join('');
+      if (g3) g3.innerHTML = emulatorsData.filter(e => e.group === 3).map(e => createStandardCardHTML(e)).join('');
+      if (g4) g4.innerHTML = emulatorsData.filter(e => e.group === 4).map(e => createStandardCardHTML(e)).join('');
+    }
+
+    function createFeaturedCardHTML(emu) {
+      const isFav = appState.favorites.includes(emu.id);
+
+      return `
+        <div class="emu-card featured-card">
+          <div class="featured-left">
+            <div class="emu-id-box">
+              <div class="emu-svg-wrap">${emu.icon}</div>
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <h3 class="emu-name">${emu.name}</h3>
+                  <span class="tag-pill" style="${emu.tagColor}">${emu.tag}</span>
+                  <button type="button" onclick="toggleFavorite('${emu.id}')" title="Lưu yêu thích" style="font-size:15px;">${isFav ? '❤️' : '🤍'}</button>
+                </div>
+                <div class="emu-sub">${emu.developer} • ${emu.androidVer} • ${emu.fileSize}</div>
+              </div>
+            </div>
+            <p class="emu-desc">${emu.desc}</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:11.5px;">
+              <span style="padding:4px 10px;border-radius:99px;background:var(--bg-surface);border:1px solid var(--border-subtle);">✅ ${emu.ads} quảng cáo</span>
+              <span style="padding:4px 10px;border-radius:99px;background:var(--bg-surface);border:1px solid var(--border-subtle);">⚡ Tối đa ${emu.maxFps}</span>
+              <span style="padding:4px 10px;border-radius:99px;background:var(--bg-surface);border:1px solid var(--border-subtle);">💻 ${emu.osSupport}</span>
+            </div>
+          </div>
+          <div class="featured-right">
+            <button type="button" onclick="initiateDirectDownload('${emu.id}')" class="btn-dl-emerald">⬇ Tải ${emu.name}</button>
+            <button type="button" onclick="openDetailModal('${emu.id}')" class="btn-detail-pill">Xem cấu hình & Chi tiết →</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function createStandardCardHTML(emu) {
+      const isFav = appState.favorites.includes(emu.id);
+      const isHighlight = emu.id === 'hieugllite';
+      const cardBorderStyle = isHighlight ? 'border-color:rgba(244,114,182,0.55);box-shadow:0 8px 26px rgba(244,114,182,0.14);' : '';
+      const runtimeRequirementsHtml = emu.runtimeRequirementsHtml || '';
+      const downloadBtnHtml = emu.directReleaseUrl
+        ? `<a href="${emu.directReleaseUrl}" download="${emu.fileName}" onclick="showToast('Đang tải ${emu.fileName} từ GitHub Release...', 'success')" class="btn-dl-emerald">⬇ Tải ${emu.name}</a>`
+        : `<button type="button" onclick="initiateDirectDownload('${emu.id}')" class="btn-dl-emerald">⬇ Tải ${emu.name}</button>`;
+
+      return `
+        <article class="emu-card" style="${cardBorderStyle}">
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="emu-head-row">
+              <div class="emu-id-box">
+                <div class="emu-svg-wrap">${emu.icon}</div>
+                <div>
+                  <h3 class="emu-name">${emu.name}</h3>
+                  <div class="emu-sub">${emu.developer} • ${emu.fileSize}</div>
+                </div>
+              </div>
+              <button type="button" onclick="toggleFavorite('${emu.id}')" title="Lưu yêu thích" style="font-size:15px;">${isFav ? '❤️' : '🤍'}</button>
+            </div>
+
+            <div><span class="tag-pill" style="${emu.tagColor}">${emu.tag}</span></div>
+            <p class="emu-desc">${emu.desc}</p>
+            ${runtimeRequirementsHtml}
+
+            <div class="mini-specs-grid">
+              <div class="mini-spec-box">
+                <span class="mini-spec-label">Mức ăn RAM</span>
+                <strong>${emu.ramUsage.split('(')[0].trim()}</strong>
+              </div>
+              <div class="mini-spec-box">
+                <span class="mini-spec-label">FPS Tối đa</span>
+                <strong style="color:#f472b6;">${emu.maxFps}</strong>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:8px;padding-top:12px;border-top:1px solid var(--border-subtle);">
+            ${downloadBtnHtml}
+            <button type="button" onclick="openDetailModal('${emu.id}')" class="btn-detail-pill">Chi tiết</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function filterComparisonTable(mode, btnEl) {
+      currentComparisonFilter = mode;
+      document.querySelectorAll('.filter-pill-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderComparisonTable();
+    }
+
+    function renderComparisonTable() {
+      const tbody = document.getElementById('comparison-table-body');
+      if (!tbody) return;
+      const list = emulatorsData.filter(emu => {
+        if (currentComparisonFilter === 'noads') return emu.ads === 'Không có';
+        if (currentComparisonFilter === '240fps') return emu.maxFps === '240 FPS';
+        if (currentComparisonFilter === 'light') return emu.ramUsage.toLowerCase().includes('nhẹ');
+        return true;
+      });
+
+      tbody.innerHTML = list.map(emu => {
+        const tableDlHtml = emu.directReleaseUrl
+          ? `<a href="${emu.directReleaseUrl}" download="${emu.fileName}" onclick="showToast('Đang tải ${emu.fileName}...', 'success')" style="padding:6px 12px;border-radius:99px;background:#059669;color:#fff;font-size:11px;font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;">⬇ Tải ${emu.name}</a>`
+          : `<button type="button" onclick="initiateDirectDownload('${emu.id}')" style="padding:6px 12px;border-radius:99px;background:#059669;color:#fff;font-size:11px;font-weight:700;white-space:nowrap;">⬇ Tải ${emu.name}</button>`;
+
+        return `
+          <tr>
+            <td>
+              <button type="button" onclick="openDetailModal('${emu.id}')" style="display:flex;align-items:center;gap:10px;font-weight:700;color:var(--text-heading);text-align:left;">
+                <span style="width:24px;height:24px;display:inline-flex;flex-shrink:0;">${emu.icon}</span>
+                <span>${emu.name}</span>
+              </button>
+            </td>
+            <td>${emu.androidVer}</td>
+            <td>${emu.ramUsage}</td>
+            <td style="font-weight:800;color:#f472b6;">${emu.maxFps}</td>
+            <td>${emu.ads}</td>
+            <td>${emu.hyperV}</td>
+            <td style="text-align:right;">
+              ${tableDlHtml}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // 10. CHI TIẾT GIẢ LẬP & TẢI TRỰC TIẾP VỀ MÁY
+    function openDetailModal(id) {
+      const emu = emulatorsData.find(item => item.id === id);
+      if (!emu) return;
+
+      const mdIcon = document.getElementById('md-icon');
+      const mdTitle = document.getElementById('md-title');
+      const mdSub = document.getElementById('md-subtitle');
+      const mdBody = document.getElementById('md-body-content');
+
+      if (mdIcon) mdIcon.innerHTML = emu.icon;
+      if (mdTitle) mdTitle.textContent = emu.name;
+      if (mdSub) mdSub.textContent = `${emu.developer} • ${emu.androidVer} • ${emu.version} (${emu.fileSize})`;
+
+      const modalPrimaryBtn = emu.directReleaseUrl
+        ? `<a href="${emu.directReleaseUrl}" download="${emu.fileName}" onclick="closeModal('emu-detail-modal');showToast('Đang tải ${emu.fileName} từ GitHub Release...', 'success');" class="btn-dl-emerald" style="padding:11px 16px;">⬇ Tải ${emu.name}</a>`
+        : `<button type="button" onclick="closeModal('emu-detail-modal');initiateDirectDownload('${emu.id}');" class="btn-dl-emerald" style="padding:11px 16px;">⬇ Tải ${emu.name}</button>`;
+
+      if (mdBody) {
+        mdBody.innerHTML = `
+          <p style="line-height:1.65;white-space:pre-line;">${emu.desc}</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;">
+            <div style="padding:14px;border-radius:16px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);">
+              <div style="font-size:11.5px;font-weight:800;color:#34d399;margin-bottom:6px;">✓ TÍNH NĂNG & ƯU ĐIỂM</div>
+              <ul style="padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:12px;">
+                ${emu.pros.map(p => `<li>${p}</li>`).join('')}
+              </ul>
+            </div>
+            <div style="padding:14px;border-radius:16px;background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.25);">
+              <div style="font-size:11.5px;font-weight:800;color:#fb7185;margin-bottom:6px;">• LƯU Ý CẦN BIẾT</div>
+              <ul style="padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:12px;">
+                ${emu.cons.map(c => `<li>${c}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;">
+            <div style="padding:14px;border-radius:16px;background:var(--bg-surface);border:1px solid var(--border-subtle);font-size:12px;">
+              <div style="font-weight:800;color:var(--text-muted);margin-bottom:4px;">CẤU HÌNH TỐI THIỂU</div>
+              <div>CPU: ${emu.specs.minCpu}</div>
+              <div>RAM: ${emu.specs.minRam}</div>
+              <div>GPU: ${emu.specs.minGpu}</div>
+            </div>
+            <div style="padding:14px;border-radius:16px;background:var(--bg-surface);border:1px solid rgba(244,114,182,0.3);font-size:12px;">
+              <div style="font-weight:800;color:#f472b6;margin-bottom:4px;">CẤU HÌNH ĐỀ NGHỊ</div>
+              <div>CPU: ${emu.specs.recCpu}</div>
+              <div>RAM: ${emu.specs.recRam}</div>
+              <div>GPU: ${emu.specs.recGpu}</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            ${emu.games.map(g => `<span style="padding:4px 10px;border-radius:99px;background:var(--bg-surface);border:1px solid var(--border-subtle);font-size:11.5px;">🎮 ${g}</span>`).join('')}
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;padding-top:6px;">
+            ${modalPrimaryBtn}
+            <a href="${emu.url}" target="_blank" rel="noopener noreferrer" class="btn-detail-pill" style="padding:11px 16px;">Mở liên kết gốc ↗</a>
+          </div>
+        `;
+      }
+      openModal('emu-detail-modal');
+    }
+
+    function triggerLocalInstallerDownload(emu) {
+      if (emu.directReleaseUrl) {
+        const a = document.createElement('a');
+        a.href = emu.directReleaseUrl;
+        a.download = emu.fileName;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        return emu.fileName;
+      }
+
+      const batScript = [
+        '@echo off',
+        'chcp 65001 >nul',
+        'title Sakura Hana - Direct Installer (' + emu.name + ')',
+        'echo ================================================================',
+        'echo   SAKURA WEB PC - BO CAI DAT TRUC TIEP CHINH HANG',
+        'echo   Phat trien boi: Nguyen Duc Huy ( Sakura )',
+        'echo ================================================================',
+        'echo.',
+        'echo   Phan mem     : ' + emu.name + ' (' + emu.version + ')',
+        'echo   Nhan Android : ' + emu.androidVer + ' | Dung luong : ' + emu.fileSize,
+        'echo   Trang chu    : ' + emu.url,
+        'echo.',
+        'echo   Dang khoi chay trinh tai bo cai ' + emu.fileName + '...',
+        'powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process \'' + emu.url + '\'"',
+        'echo   Hoan tat! Nhan phim bat ky de dong cua so nay.',
+        'pause >nul'
+      ].join('\r\n');
+
+      const blob = new Blob([batScript], { type: 'application/octet-stream' });
+      const blobUrl = URL.createObjectURL(blob);
+      const downloadFileName = `SakuraDirect_${emu.id}_${emu.version.replace(/[^a-zA-Z0-9.]/g, '_')}.bat`;
+
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = downloadFileName;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
+      return downloadFileName;
+    }
+
+    function initiateDirectDownload(emuId) {
+      const emu = emulatorsData.find(e => e.id === emuId);
+      if (!emu) return;
+
+      if (emu.directReleaseUrl) {
+        triggerLocalInstallerDownload(emu);
+        showToast(`Đang tải ${emu.fileName} từ GitHub Release!`, 'success');
+        return;
+      }
+
+      const drawer = document.getElementById('download-manager-widget');
+      const list = document.getElementById('download-items-list');
+      if (!drawer || !list) return;
+      drawer.classList.remove('hidden');
+
+      const taskId = 'dl-' + Date.now();
+      list.insertAdjacentHTML('afterbegin', `
+        <div id="${taskId}" style="padding:10px;border-radius:14px;background:var(--bg-surface);border:1px solid var(--border-subtle);">
+          <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px;">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${emu.fileName}</span>
+            <span id="${taskId}-pct" style="color:#34d399;">25%</span>
+          </div>
+          <div style="width:100%;height:5px;border-radius:99px;background:var(--bg-card-hover);overflow:hidden;">
+            <div id="${taskId}-bar" style="width:25%;height:100%;background:var(--grad-cta);transition:width 0.22s ease;"></div>
+          </div>
+          <div id="${taskId}-msg" style="font-size:10.5px;color:var(--text-muted);margin-top:4px;">Đang tải bộ cài trực tiếp về thư mục Downloads...</div>
+        </div>
+      `);
+
+      let p = 25;
+      const timer = setInterval(() => {
+        p = Math.min(100, p + Math.floor(Math.random() * 28) + 25);
+        const bar = document.getElementById(`${taskId}-bar`);
+        const pct = document.getElementById(`${taskId}-pct`);
+        const msg = document.getElementById(`${taskId}-msg`);
+        if (bar) bar.style.width = p + '%';
+        if (pct) pct.textContent = p + '%';
+        if (p >= 100) {
+          clearInterval(timer);
+          const savedName = triggerLocalInstallerDownload(emu);
+          if (msg) {
+            msg.innerHTML = `<span style="color:#34d399;font-weight:700;">✓ Đã tải trực tiếp về máy (${savedName})!</span>`;
+          }
+          showToast(`Đã tải trực tiếp ${emu.name} về thư mục Downloads trên máy!`, 'success');
+        }
+      }, 250);
+    }
+
+    // 11. YÊU THÍCH, SIDEBAR, GIAO DIỆN SÁNG/TỐI & MODALS
+    function toggleFavorite(id) {
+      const idx = appState.favorites.indexOf(id);
+      if (idx === -1) {
+        appState.favorites.push(id);
+        showToast('Đã lưu vào danh sách giả lập yêu thích!', 'success');
+      } else {
+        appState.favorites.splice(idx, 1);
+        showToast('Đã bỏ lưu giả lập.');
+      }
+      saveState();
+      renderFavoritesSidebar();
+      renderSectionCards();
+    }
+
+    function renderFavoritesSidebar() {
+      const list = document.getElementById('sidebar-fav-list');
+      const badge = document.getElementById('fav-count-badge');
+      if (badge) badge.textContent = appState.favorites.length;
+      if (!list) return;
+
+      if (appState.favorites.length === 0) {
+        list.innerHTML = '<p style="padding:4px 6px;font-size:11px;font-style:italic;">Chưa lưu giả lập nào.</p>';
+        return;
+      }
+
+      list.innerHTML = appState.favorites.map(id => {
+        const emu = emulatorsData.find(e => e.id === id);
+        if (!emu) return '';
+        return `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:10px;background:var(--bg-card-hover);">
+            <button type="button" onclick="openDetailModal('${emu.id}');closeMobileSidebar();" style="display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--text-heading);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+              <span style="width:16px;height:16px;display:inline-flex;">${emu.icon}</span>
+              <span>${emu.name}</span>
+            </button>
+            <button type="button" onclick="toggleFavorite('${emu.id}')" style="color:var(--text-muted);font-size:12px;">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleSidebar() {
+      if (window.innerWidth < 992) {
+        const isOpen = document.body.classList.toggle('sidebar-mobile-open');
+        const bd = document.getElementById('sidebar-backdrop');
+        if (bd) bd.classList.toggle('hidden', !isOpen);
+      } else {
+        document.body.classList.toggle('sidebar-closed');
+      }
+    }
+
+    function closeMobileSidebar() {
+      document.body.classList.remove('sidebar-mobile-open');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (bd) bd.classList.add('hidden');
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      const e1 = document.getElementById('theme-emoji');
+      const e2 = document.getElementById('header-theme-emoji');
+      if (e1) e1.textContent = isDark ? '☀️' : '🌙';
+      if (e2) e2.textContent = isDark ? '☀️' : '🌙';
+      try { localStorage.setItem('sakurapc_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function closeModalOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = `toast-pill ${type === 'success' ? 'success' : ''}`;
+      el.innerHTML = `<span>${type === 'success' ? '✓' : '🌸'}</span><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 250);
+      }, 2800);
+    }
+
+    // 12. HỆ THỐNG ANIMATION GPU 60FPS ĐẦY ĐỦ
+    function initFullSakura60FpsEngine() {
+      const canvas = document.getElementById('sakura-gpu-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      function resizeCanvas() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas, { passive: true });
+
+      const petalCount = width < 768 ? 24 : 38;
+      const petals = [];
+      const sparkles = [];
+      const ripples = [];
+
+      const pointer = {
+        x: width * 0.5,
+        y: height * 0.35,
+        active: false,
+        alpha: 0
+      };
+
+      const petalPalette = [
+        ['#fbcfe8', '#f472b6'],
+        ['#f9a8d4', '#ec4899'],
+        ['#fce7f3', '#f472b6'],
+        ['#f5d0fe', '#e879f9']
+      ];
+
+      function createPetal(randomY = true) {
+        const colors = petalPalette[Math.floor(Math.random() * petalPalette.length)];
+        return {
+          x: Math.random() * width,
+          y: randomY ? Math.random() * height : -24 - Math.random() * 40,
+          size: 7 + Math.random() * 8,
+          speedY: 38 + Math.random() * 46,
+          driftAmp: 18 + Math.random() * 26,
+          driftFreq: 0.9 + Math.random() * 1.1,
+          phase: Math.random() * Math.PI * 2,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 2.2,
+          flip: Math.random() * Math.PI * 2,
+          flipSpeed: 1.6 + Math.random() * 2.1,
+          opacity: 0.5 + Math.random() * 0.42,
+          c1: colors[0],
+          c2: colors[1]
+        };
+      }
+
+      for (let i = 0; i < petalCount; i++) {
+        petals.push(createPetal(true));
+      }
+
+      function spawnSparkle(x, y, burst = false) {
+        if (sparkles.length > 90) return;
+        const angle = Math.random() * Math.PI * 2;
+        const speed = burst ? (45 + Math.random() * 95) : (8 + Math.random() * 24);
+        sparkles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - (burst ? 18 : 6),
+          size: burst ? (3 + Math.random() * 3.5) : (2 + Math.random() * 2.4),
+          life: 0,
+          maxLife: burst ? (0.55 + Math.random() * 0.3) : (0.38 + Math.random() * 0.22),
+          isPetal: burst && Math.random() > 0.45
+        });
+      }
+
+      function spawnClickRipple(x, y) {
+        ripples.push({
+          x,
+          y,
+          radius: 4,
+          maxRadius: 68,
+          life: 0,
+          maxLife: 0.52
+        });
+        for (let i = 0; i < 8; i++) {
+          spawnSparkle(x, y, true);
+        }
+      }
+
+      let lastSparkleTime = 0;
+      function onPointerMove(x, y, isTouch = false) {
+        pointer.x = x;
+        pointer.y = y;
+        pointer.active = !isTouch;
+
+        const now = performance.now();
+        if (now - lastSparkleTime > 26) {
+          spawnSparkle(x + (Math.random() - 0.5) * 10, y + (Math.random() - 0.5) * 10, false);
+          lastSparkleTime = now;
+        }
+      }
+
+      window.addEventListener('pointermove', (e) => {
+        onPointerMove(e.clientX, e.clientY, e.pointerType === 'touch');
+
+        const card = e.target && e.target.closest ? e.target.closest('.prompt-card, .ai-thread-box, .ai-rec-item, .emu-card, .table-container, .opt-card, .donate-panel, .profile-info-panel, .modal-box') : null;
+        if (card) {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+          card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+        }
+      }, { passive: true });
+
+      window.addEventListener('pointerdown', (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        spawnClickRipple(e.clientX, e.clientY);
+      }, { passive: true });
+
+      document.addEventListener('mouseleave', () => {
+        pointer.active = false;
+      }, { passive: true });
+
+      function drawSakuraPetalShape(size, c1, c2) {
+        const grad = ctx.createLinearGradient(0, -size, 0, size);
+        grad.addColorStop(0, c1);
+        grad.addColorStop(1, c2);
+        ctx.fillStyle = grad;
+
+        ctx.beginPath();
+        ctx.moveTo(0, size * 0.9);
+        ctx.bezierCurveTo(-size * 0.95, size * 0.35, -size * 0.85, -size * 0.65, -size * 0.22, -size * 0.88);
+        ctx.lineTo(0, -size * 0.56);
+        ctx.lineTo(size * 0.22, -size * 0.88);
+        ctx.bezierCurveTo(size * 0.85, -size * 0.65, size * 0.95, size * 0.35, 0, size * 0.9);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      let lastFrameTime = performance.now();
+
+      function renderLoop(now) {
+        const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+        lastFrameTime = now;
+        const t = now * 0.001;
+
+        ctx.clearRect(0, 0, width, height);
+
+        const targetAlpha = pointer.active ? 1 : 0;
+        pointer.alpha += (targetAlpha - pointer.alpha) * Math.min(1, dt * 10);
+        if (pointer.alpha > 0.01) {
+          const isLight = !document.documentElement.classList.contains('dark');
+          const auraRadius = 155;
+          const aura = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, auraRadius);
+          aura.addColorStop(0, `rgba(244, 114, 182, ${(isLight ? 0.22 : 0.16) * pointer.alpha})`);
+          aura.addColorStop(0.5, `rgba(236, 72, 153, ${(isLight ? 0.08 : 0.06) * pointer.alpha})`);
+          aura.addColorStop(1, 'rgba(244, 114, 182, 0)');
+          ctx.fillStyle = aura;
+          ctx.beginPath();
+          ctx.arc(pointer.x, pointer.y, auraRadius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (let i = 0; i < petals.length; i++) {
+          const p = petals[i];
+          p.y += p.speedY * dt;
+          p.rot += p.rotSpeed * dt;
+          p.flip += p.flipSpeed * dt;
+
+          const swayX = p.x + Math.sin(t * p.driftFreq + p.phase) * p.driftAmp;
+          const scaleY = 0.42 + 0.58 * Math.abs(Math.cos(p.flip));
+
+          if (p.y > height + 30) {
+            petals[i] = createPetal(false);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = p.opacity;
+          ctx.translate(swayX, p.y);
+          ctx.rotate(p.rot);
+          ctx.scale(1, scaleY);
+          drawSakuraPetalShape(p.size, p.c1, p.c2);
+          ctx.restore();
+        }
+
+        for (let i = sparkles.length - 1; i >= 0; i--) {
+          const s = sparkles[i];
+          s.life += dt;
+          if (s.life >= s.maxLife) {
+            sparkles.splice(i, 1);
+            continue;
+          }
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
+          const prog = s.life / s.maxLife;
+          const alpha = (1 - prog) * 0.9;
+
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.translate(s.x, s.y);
+          if (s.isPetal) {
+            ctx.rotate(prog * 4);
+            drawSakuraPetalShape(s.size * 1.45, '#fbcfe8', '#ec4899');
+          } else {
+            ctx.fillStyle = '#f472b6';
+            ctx.beginPath();
+            ctx.arc(0, 0, s.size * (1 - prog * 0.4), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const r = ripples[i];
+          r.life += dt;
+          if (r.life >= r.maxLife) {
+            ripples.splice(i, 1);
+            continue;
+          }
+          const prog = r.life / r.maxLife;
+          const easeOut = 1 - Math.pow(1 - prog, 3);
+          const curR = r.radius + (r.maxRadius - r.radius) * easeOut;
+          const alpha = (1 - prog) * 0.65;
+
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = '#f472b6';
+          ctx.lineWidth = 2 * (1 - prog * 0.5);
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, curR, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        requestAnimationFrame(renderLoop);
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    function initSingleTriggerScrollReveal() {
+      const revealEls = document.querySelectorAll('.scroll-reveal');
+      if (!('IntersectionObserver' in window)) {
+        revealEls.forEach(el => el.classList.add('is-revealed'));
+        return;
+      }
+
+      const observer = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-revealed');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.06, rootMargin: '0px 0px -20px 0px' });
+
+      revealEls.forEach(el => {
+        if (!el.classList.contains('is-revealed')) {
+          observer.observe(el);
+        }
+      });
+    }
+
+    // 13. KHỞI TẠO TOÀN BỘ ỨNG DỤNG
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        if (localStorage.getItem('sakurapc_theme') === 'light') {
+          document.documentElement.classList.remove('dark');
+          const e1 = document.getElementById('theme-emoji');
+          const e2 = document.getElementById('header-theme-emoji');
+          if (e1) e1.textContent = '🌙';
+          if (e2) e2.textContent = '🌙';
+        }
+      } catch (e) {}
+
+      loadSavedState();
+      updateHeaderAvatar();
+      applyWallpaperFromState();
+      renderLockedQrCodes();
+      renderLockedZaloQrCode();
+      renderFavoritesSidebar();
+      renderSectionCards();
+      renderComparisonTable();
+      initFullSakura60FpsEngine();
+      initSingleTriggerScrollReveal();
+    });
+  </script>
+</body>
+</html>
